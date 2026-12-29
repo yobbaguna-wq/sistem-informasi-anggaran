@@ -231,6 +231,9 @@ nav,nav .wrap{background:#ebf3ff}
 .up2{position:relative;display:inline-flex;align-items:center;cursor:pointer;overflow:hidden}.up2 input,#rkZona input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%;font-size:0}
 #rkZona{position:relative;display:grid;place-items:center;text-align:center;min-height:92px;border:2px dashed var(--g);border-radius:10px;background:#f8fbff;padding:14px;margin:0 0 10px;font-weight:600}#rkZona.on{background:#cbdffb}.up2:focus-within,#rkZona:focus-within{outline:3px solid var(--focus);outline-offset:2px}
 .drf .form[hidden]{display:none}
+#lihatBar{background:#fff1c9;border-bottom:1px solid #d99a00;padding:10px 0;font-size:14px}#lihatBar .wrap{display:flex;gap:6px 14px;align-items:center;flex-wrap:wrap}
+body.lihat main :is(button,label.btn):not(.okl):not(#dbSm):not(#brMore),body.lihat #monNew,body.lihat #frmCard,body.lihat #lockBox,body.lihat .edt{display:none!important}
+body.lihat main :is(input,select,textarea):not(.okl){pointer-events:none;background:transparent}body:not(.lihat) .lho{display:none!important}
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head>
 <body>
 <header class="band"><div class="wrap">
@@ -245,6 +248,7 @@ nav,nav .wrap{background:#ebf3ff}
   </div>
   <div class="figs" id="figs"></div>
 </div></header>
+<div id="lihatBar" class="lho"><div class="wrap"><b>Mode lihat saja</b><span id="lihatT"></span></div></div>
 <nav aria-label="Menu utama"><div class="wrap" id="tabs"><a href="#beranda"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-8M21 20H3"/></svg>Dashboard</a><a href="#anggaran"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14M8 10h11M11 15h8M11 20h8M5 10v0M8 15v0"/></svg>Anggaran</a><a href="#bulanan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4"/></svg>Bulanan</a><a href="#input"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Realisasi</a><a href="#pajak"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6zM9 12h7M9 16h7"/></svg>Laporan</a></div></nav>
 <main>
 <div class="band"><div class="wrap">
@@ -316,7 +320,7 @@ nav,nav .wrap{background:#ebf3ff}
 
 <section id="v-ls" hidden>
   <div class="row jl" role="group" aria-label="Cara bayar" style="margin-bottom:14px"><a class="btn lk" href="#input">Lewat BKU (GU)</a><a class="btn lk p" href="#ls">Belanja LS</a></div>
-  <div class="card">
+  <div class="card edt">
     <h2 id="lsT">Belanja LS baru</h2>
     <p class="hint">LS dibayar langsung ke penerima. Pagu berkurang, tetapi BKU dan saldo kas tidak berubah.</p>
     <form id="lsFrm" class="form" autocomplete="off">
@@ -446,6 +450,15 @@ nav,nav .wrap{background:#ebf3ff}
 <section id="v-master" hidden>
   <h2>Data</h2>
   <div class="card" id="lama" style="margin-bottom:18px" hidden><b>Aplikasi lama ditemukan di perangkat ini</b><p class="hint" style="margin:4px 0 10px">Datanya disalin ke sini. Aplikasi lama tidak diubah.</p><div class="row" id="lamaIsi"></div></div>
+  <div class="card" style="margin-bottom:18px"><b>Bagikan ke Bendahara (lihat saja)</b>
+    <div class="edt"><p class="hint" style="margin:4px 0 10px"><b>Kirim file:</b> unduh, lalu serahkan lewat flashdisk atau jaringan kantor. Di laptop penerima, buka lewat "Buka data bersama".</p>
+    <div class="row"><button class="btn p" id="lhUnduh" type="button">Unduh file untuk Bendahara</button></div>
+    <p class="hint" style="margin:14px 0 10px"><b>Otomatis:</b> pilih folder bersama di jaringan kantor. Setiap perubahan langsung ditulis ke folder itu.</p>
+    <div class="row"><button class="btn" id="fdHub" type="button">Hubungkan folder bersama</button><button class="btn s x" id="fdPutus" type="button" hidden>Putuskan</button></div></div>
+    <p class="hint" style="margin:14px 0 10px"><b>Untuk penerima:</b> pilih file data_anggaran_bersama.json. Bila file ada di folder bersama, isinya ikut berubah sendiri selama aplikasi terbuka.</p>
+    <div class="row"><button class="btn okl" id="lhBuka" type="button">Buka data bersama</button><button class="btn s okl lho" id="lhKeluar" type="button">Keluar dari mode lihat saja</button></div>
+    <div class="hint" id="fdInfo" role="status" style="margin-top:8px"></div><div id="lhAsk"></div>
+  </div>
   <div class="card" style="margin-bottom:18px"><b>Backup dan ambil data</b>
     <p class="hint" style="margin:4px 0 10px">Satu tombol untuk semua file: backup SPJ BKU, Ekspor Database Kontrol Anggaran, backup aplikasi ini, atau Excel pagu. Jenis filenya dikenali sendiri.</p>
     <div class="row"><button class="btn p" id="bkSave" type="button">Unduh backup (.json)</button><label class="btn up">Ambil data dari file<input type="file" id="bkLoad" accept=".json,application/json,.xlsx,.xls"></label><button class="btn" id="tplPagu" type="button">Template Excel pagu</button></div>
@@ -472,7 +485,7 @@ nav,nav .wrap{background:#ebf3ff}
 </div></div>
 </main>
 <datalist id="dlNama"></datalist><datalist id="dlGrup"></datalist>
-<footer class="band" style="padding-top:8px;padding-bottom:28px"><div class="wrap hint" style="border-top:1px solid var(--line);padding-top:14px">Sistem Informasi Anggaran · Design by: <b>yb_wiguna</b> · Versi 1.1 (29 Desember 2026)</div></footer>
+<footer class="band" style="padding-top:8px;padding-bottom:28px"><div class="wrap hint" style="border-top:1px solid var(--line);padding-top:14px">Sistem Informasi Anggaran · Design by: <b>yb_wiguna</b> · Versi 1.2 (29 Desember 2026)</div></footer>
 <div id="toast" role="status"><span id="toastT"></span><button id="toastB" type="button" hidden>Urungkan</button></div>
 
 <script>
@@ -536,20 +549,20 @@ const lsGet=k=>{try{return localStorage.getItem(k)}catch{return null}},lsSet=(k,
 const DEF_TB=['TUNAI','BANK','BANK & TUNAI'];
 
 let db=null,master=null,months={},cur=null,editId=null,ro=false,lastDel=null,downloads=null,lastAdded=null,contoh=false;
-const busy={},dirty={};
+const busy={},dirty={};let lihat=null;try{lihat=JSON.parse(localStorage.getItem('ba-lihat')||'null')}catch{}
 
 function toast(t,undo){$('#toastT').textContent=t;$('#toastB').hidden=!undo;$('#toast').style.display='flex';clearTimeout(toast.t);toast.t=setTimeout(()=>$('#toast').style.display='none',undo?7000:3200)}
 function status(t){const s=$('#status');s.hidden=!t;s.textContent=t||''}
 
 function persist(path,get){
-  if(!db||ro||contoh)return;
+  if(!db||ro||contoh||lihat)return;
   dirty[path]=get;if(busy[path])return;busy[path]=true;
   (async()=>{while(dirty[path]){const g=dirty[path];dirty[path]=null;
     try{await db.doc(path).set(g())}catch(e){
       if(e&&e.code==='invalid_argument'){ro=true;status('Anda hanya bisa melihat — perubahan tidak tersimpan.')}
       else if(e&&e.code==='quota_exceeded')toast('Penyimpanan penuh: '+(e.message||''));
       else{await new Promise(r=>setTimeout(r,800+Math.random()*700));try{await db.doc(path).set(g())}catch(e2){toast('Gagal menyimpan, coba lagi.')}}}}
-    busy[path]=false})();
+    busy[path]=false;kirimNanti()})();
 }
 const saveMonth=b=>{const m=months[b];persist('bku/'+b,()=>({bulan:b,rows:m.rows,...(m.kunci?{kunci:m.kunci}:{}),updated:new Date().toISOString()}))};
 const saveMaster=()=>persist('master/source',()=>master);
@@ -929,6 +942,7 @@ $('#bkLoad').addEventListener('change',async e=>{const f=e.target.files[0];e.tar
   try{d=JSON.parse(await f.text())}catch{toast('File bukan backup yang valid.');return}
   if(d&&d.format==='ANGGARAN_DATABASE'&&Array.isArray(d.data)){akhiriContoh();siapKA({year:d.year,data:d.data,asal:'Kontrol Anggaran '+d.year});return}
   if(!d||!['spj-bku','bku-anggaran'].includes(d.app)||!d.master||typeof d.months!=='object'){toast('File ini tidak dikenali.');return}
+  if(d.lihat){tanyaLihat(d);return}if(lihat){toast('Mode lihat saja hanya bisa membuka file yang dibagikan.');return}
   akhiriContoh();tanyaBackup(d)});
 function tanyaBackup(d){bkPending=d;const ks=Object.keys(d.months).sort(),n=ks.reduce((a,k)=>a+(d.months[k].rows||[]).length,0);
   $('#bkAsk').innerHTML=`<div class="note" style="margin-top:10px">File backup tanggal <b>${esc(new Date(d.dibuat).toLocaleString('id-ID',{dateStyle:'medium',timeStyle:'short'}))}</b> berisi ${ks.length} bulan (${esc(ks.map(blnCase).join(', '))}), ${n} baris BKU. ${d.keterangan?'<br>'+esc(d.keterangan)+'.':''}<br><b>Gabungkan</b> menambahkan periode yang belum ada dan melengkapi data source, tanpa mengubah periode yang sudah ada. <b>Ganti semua</b> menghapus data di aplikasi ini lalu memakai isi file.<div class="row" style="margin-top:8px"><button class="btn p s" id="bkMerge" type="button">Gabungkan</button><button class="btn s x" id="bkYes" type="button">Ganti semua</button><button class="btn s" id="bkNo" type="button">Batal</button></div></div>`}
@@ -952,6 +966,49 @@ $('#bkAsk').addEventListener('click',e=>{if(e.target.id==='bkNo'){bkPending=null
   months={};for(const[k,m]of Object.entries(d.months)){const mm=structuredClone(m);mm.rows=linkParents(linkPairs(mm.rows||[]));months[k]=mm}
   saveMaster();Object.keys(months).forEach(saveMonth);if(db)for(const k of old)if(!months[k])db.doc('bku/'+k).delete().catch(()=>{});
   cur=Object.keys(months).sort().pop()||null;$('#bkAsk').innerHTML='';fillSelects();renderAll();$('#bkAsk').innerHTML='<div class="note" style="margin-top:10px">Data dipulihkan. <a href="#beranda">Lihat Dashboard</a></div>';toast('Data dipulihkan dari backup.')});
+
+/* ---------- bagikan: mode lihat saja, lewat file atau folder bersama di jaringan kantor ---------- */
+const NF='data_anggaran_bersama.json',jamT=t=>new Date(t).toLocaleString('id-ID',{dateStyle:'medium',timeStyle:'short'});
+const HD=(m,fn)=>new Promise((ok,no)=>{const r=indexedDB.open('ba-folder',1);r.onupgradeneeded=()=>r.result.createObjectStore('h');r.onerror=()=>no(r.error);r.onsuccess=()=>{const d=r.result,q=fn(d.transaction('h',m).objectStore('h'));q.onsuccess=()=>{d.close();ok(q.result)};q.onerror=()=>{d.close();no(q.error)}}});
+let fd=null,fdErr='',fdOk='',fdT=0,fh=null,fhM=0,fhErr='',lhD=null;const aku=(()=>{let a=lsGet('ba-id');if(!a){a=uid();lsSet('ba-id',a)}return a})();
+const paket=()=>JSON.stringify({app:'bku-anggaran',versi:1,lihat:true,perangkat:aku,dibuat:new Date().toISOString(),master,months});
+function lhInfo(){document.body.classList.toggle('lihat',!!lihat);if(lihat)$('#lihatT').textContent='Data per '+jamT(lihat.dibuat)+(fh?fhErr?' · '+fhErr:' · tersambung, diperiksa tiap 20 detik':' · dari file kiriman, tidak berubah sendiri');
+  $('#fdHub').textContent=fd?'Ganti folder':'Hubungkan folder bersama';$('#fdPutus').hidden=!fd;$('#fdHub').disabled=!window.showDirectoryPicker;
+  $('#fdInfo').textContent=lihat?'':!window.showDirectoryPicker?'Folder bersama hanya bisa dipakai di Chrome atau Edge di laptop.':fd?`Folder "${fd.name}": `+(fdErr||(fdOk?'terkirim '+jamT(fdOk):'menunggu perubahan')):''}
+async function kirim(){if(!fd||lihat||contoh||!master||!Object.keys(months).length)return;
+  try{if(await fd.queryPermission({mode:'readwrite'})!=='granted'){fdErr='perlu izin lagi, klik di mana saja di aplikasi';return lhInfo()}
+    const h=await fd.getFileHandle(NF,{create:true}),w=await h.createWritable();await w.write(paket());await w.close();fdOk=new Date().toISOString();fdErr=''}
+  catch(e){fdErr='folder tidak bisa ditulis. Cek jaringan kantor, lalu coba lagi';clearTimeout(fdT);fdT=setTimeout(kirim,60000)}lhInfo()}
+function kirimNanti(){if(!fd)return;clearTimeout(fdT);fdT=setTimeout(kirim,1500)}
+$('#fdHub').addEventListener('click',async()=>{let h;try{h=await window.showDirectoryPicker({id:'bersama',mode:'readwrite'})}catch{return}
+  if(contoh||!Object.keys(months).length){toast('Belum ada data untuk dibagikan.');return}
+  let lain=false;try{const o=JSON.parse(await(await(await h.getFileHandle(NF)).getFile()).text());lain=o.perangkat!==aku&&jamT(o.dibuat)}catch{}
+  const pakai=async()=>{fd=h;fdErr='';$('#lhAsk').innerHTML='';await HD('readwrite',s=>s.put(h,'folder')).catch(()=>{});await kirim();if(!fdErr)toast('Folder terhubung dan data sudah terkirim.')};
+  if(!lain)return pakai();$('#lhAsk').innerHTML=`<div class="note" style="margin-top:10px">Folder ini sudah berisi data dari <b>perangkat lain</b> (${esc(lain)}). Kalau dilanjutkan, data itu diganti dengan data perangkat ini.<div class="row" style="margin-top:8px"><button class="btn s x" id="fdYa" type="button">Ganti datanya</button><button class="btn s" id="fdTdk" type="button">Batal</button></div></div>`;
+  $('#fdYa').onclick=pakai;$('#fdTdk').onclick=()=>{$('#lhAsk').innerHTML=''}});
+$('#fdPutus').addEventListener('click',async()=>{fd=null;fdErr=fdOk='';clearTimeout(fdT);await HD('readwrite',s=>s.delete('folder')).catch(()=>{});lhInfo();toast('Folder diputuskan. File di folder itu tidak dihapus.')});
+$('#lhUnduh').addEventListener('click',async()=>{if(contoh||!Object.keys(months).length){toast('Belum ada data untuk dibagikan.');return}if(await saveFile(NF,new Blob([paket()],{type:'application/json'})))toast('File untuk Bendahara diunduh.')});
+const sahL=d=>d&&d.app==='bku-anggaran'&&d.lihat&&d.master&&d.months&&typeof d.months==='object'&&d.dibuat;
+async function terapkan(d,h){akhiriContoh();editId=null;lihat={dibuat:d.dibuat};lsSet('ba-lihat',JSON.stringify(lihat));if(h!==undefined){fh=h;await HD('readwrite',s=>h?s.put(h,'file'):s.delete('file')).catch(()=>{})}
+  const old=Object.keys(months);master=structuredClone(d.master);master.subs=master.subs||[];master.pelaksana=master.pelaksana||[];months={};for(const[k,m]of Object.entries(d.months)){const mm=structuredClone(m);mm.rows=linkParents(linkPairs(mm.rows||[]));months[k]=mm}
+  if(!months[cur])cur=Object.keys(months).sort().pop()||null;$('#lhAsk').innerHTML=$('#bkAsk').innerHTML='';fillSelects();renderAll();lhInfo();
+  if(db)try{await db.doc('master/source').set(master);for(const k of Object.keys(months))await db.doc('bku/'+k).set({bulan:k,...months[k]});for(const k of old)if(!months[k])await db.doc('bku/'+k).delete()}catch{status('Data tampil, tetapi belum tersimpan di perangkat ini.')}}
+function tanyaLihat(d,h=null){if(!sahL(d)){toast('File ini bukan data yang dibagikan.');return}
+  if(lihat||contoh||!Object.keys(months).length){terapkan(d,h).then(()=>toast('Data dibuka.'));return}
+  location.hash='#master';$('#lhAsk').innerHTML='<div class="note" style="margin-top:10px"><b>Perangkat ini punya data sendiri.</b> Kalau dilanjutkan, data itu dihapus, diganti data kiriman, dan aplikasi menjadi mode lihat saja. Jangan lanjutkan di laptop yang dipakai menginput.<div class="row" style="margin-top:8px"><button class="btn s" id="lhTdk" type="button">Batal</button><button class="btn s x" id="lhYa" type="button">Hapus data di sini dan lanjutkan</button></div></div>';
+  $('#lhTdk').onclick=()=>{$('#lhAsk').innerHTML=''};$('#lhYa').onclick=async()=>{fd=null;await HD('readwrite',s=>s.delete('folder')).catch(()=>{});await terapkan(d,h);toast('Data dibuka.')}}
+$('#lhBuka').addEventListener('click',async()=>{if(!window.showOpenFilePicker){$('#bkLoad').click();return}let h;try{[h]=await window.showOpenFilePicker({id:'bersama',types:[{description:'Data anggaran',accept:{'application/json':['.json']}}]})}catch{return}
+  try{const f=await h.getFile(),d=JSON.parse(await f.text());fhM=f.lastModified;fhErr='';tanyaLihat(d,h)}catch{toast('File tidak bisa dibaca.')}});
+async function intip(){if(!lihat||!fh||intip.j)return;intip.j=true;try{if(await fh.queryPermission({mode:'read'})!=='granted')fhErr='klik di mana saja untuk menyambung lagi';
+    else{const f=await fh.getFile();if(f.lastModified!==fhM){const d=JSON.parse(await f.text());if(sahL(d)){fhM=f.lastModified;if(d.dibuat!==lihat.dibuat){await terapkan(d);toast('Data diperbarui.')}}}fhErr=''}}
+  catch(e){fhErr=e instanceof SyntaxError?'':'file bersama tidak terjangkau, menampilkan data terakhir'}intip.j=false;lhInfo()}
+setInterval(()=>{if(!document.hidden)intip()},20000);addEventListener('focus',intip);document.addEventListener('visibilitychange',()=>{if(!document.hidden)intip()});
+addEventListener('click',async()=>{const h=lihat?fh:fd,m=lihat?'read':'readwrite';if(!h||!(lihat?fhErr:fdErr).includes('klik di mana saja'))return;try{if(await h.requestPermission({mode:m})==='granted')lihat?intip():kirim()}catch{}},true);
+$('#lhKeluar').addEventListener('click',async e=>{const b=e.currentTarget;if(!b.dataset.ya){b.dataset.ya=1;b.textContent='Yakin? Data di sini akan dihapus';return}
+  for(const k of Object.keys(months))await db?.doc('bku/'+k).delete().catch(()=>{});await db?.doc('master/source').set(DEF_MASTER()).catch(()=>{});await HD('readwrite',s=>s.delete('file')).catch(()=>{});try{localStorage.removeItem('ba-lihat')}catch{}location.reload()});
+for(const i of['q','agQ','agF','blMode','blM','blF','blQ','rrUpto','rrSub','pjJenis','pjMode','tbCek','msQ','dbLv','dbM','inXlsx','agXlsx','pjXlsx','pjCopy','rkXlsx','rkAll','tbXlsx','bpXlsx','rrXlsx','bkLoad'])$('#'+i).classList.add('okl');
+for(const t of['click','beforeinput','input','change','submit','drop','paste'])document.addEventListener(t,e=>{if(!lihat||!e.target.closest)return;const el=e.target.closest('main button,main input,main select,main textarea,main form,main [contenteditable],#monPanel,#monNew');if(!el||el.closest('.okl,#dbSm,#brMore'))return;e.preventDefault();e.stopImmediatePropagation();toast('Mode lihat saja. Perubahan dilakukan di laptop operator.')},true);
+lhInfo();(async()=>{try{if(lihat)fh=await HD('readonly',s=>s.get('file'))||null;else fd=await HD('readonly',s=>s.get('folder'))||null}catch{}lhInfo();if(lihat)intip();else if(fd)setTimeout(kirim,2500)})();
 
 /* ---------- Generate AI uraian ---------- */
 let sampleFn=null,aiCtl=null;
@@ -1166,7 +1223,8 @@ function perhatian(){const out=[],y=thn(),A=agInfo(y),B=bulanan(y),m=mB(),add=(l
   {let n=0,t=0;for(const a of A.values()){const s=a.pagu-jml(a.rencana);if(s>=1){n++;t+=s}}if(n)add('ingat',n+' rekening belum selesai dibagi per bulan',rp(t)+' belum punya jatah bulan','bulanan',{fl:'belum'})}
   for(const r of lsY(y))if(r.jenis!=='LS')add('ingat','Koreksi '+(r.nilai<0?'mengurangi ':'menambah ')+nmRek(r.rek)+' '+rp(Math.abs(r.nilai)),BLNP[+r.bln.slice(5,7)-1]+': realisasi anggaran beda dari BKU. Betulkan transaksi di BKU, lalu hapus koreksinya.','ls');
   const sl=selisihRows().filter(x=>!slOk(x));if(sl.length)add('ingat',sl.length+' rekening beda dengan Kontrol Anggaran lama','Bandingkan dengan bukti SPJ','selisih');
-  const bk=lsGet('ba-lastbackup');if(!contoh&&S.length&&(!bk||Date.now()-new Date(bk)>7*864e5))add('ingat','Data belum dibackup minggu ini','Data hanya ada di perangkat ini','master');
+  if(fd&&fdErr&&!lihat)add('ingat','Data belum terkirim ke folder bersama',fdErr,'master');
+  const bk=lsGet('ba-lastbackup');if(!contoh&&!lihat&&S.length&&(!bk||Date.now()-new Date(bk)>7*864e5))add('ingat','Data belum dibackup minggu ini','Data hanya ada di perangkat ini','master');
   return out.sort((a,b)=>(a.lv==='blok'?0:1)-(b.lv==='blok'?0:1))}
 /* ---------- belanja LS dan koreksi ---------- */
 const lsJd=r=>r.jenis==='LS'?'LS'+(r.no?' · SP2D '+r.no:''):'Koreksi realisasi',lsTg=r=>r.tgl?tglID(r.tgl):BLNP[+r.bln.slice(5,7)-1]+', tanggal belum diisi';
