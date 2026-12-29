@@ -1,5 +1,5 @@
 // Service worker: membuat aplikasi tetap terbuka tanpa internet.
-const VERSI = 'si-anggaran-v2-1';
+const VERSI = 'si-anggaran-v2-2';
 const INTI = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png',
   './icons/maskable-512.png', './icons/apple-touch-icon.png', './icons/favicon-64.png', './lib/jspdf.min.js', './lib/autotable.min.js'];
 const CDN = ['https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js',

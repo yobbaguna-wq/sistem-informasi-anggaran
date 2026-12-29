@@ -489,7 +489,7 @@ body.lihat main :is(input,select,textarea):not(.okl){pointer-events:none;backgro
 </main>
 <dialog id="dlEk" aria-labelledby="dlEkT"><b id="dlEkT">Simpan sebagai</b><div class="row"><button class="btn p" data-f="pdf" type="button">PDF</button><button class="btn p" data-f="xlsx" type="button">Excel</button><button class="btn" data-f="" type="button">Batal</button></div></dialog>
 <datalist id="dlNama"></datalist><datalist id="dlGrup"></datalist>
-<footer class="band" style="padding-top:8px;padding-bottom:28px"><div class="wrap hint" style="border-top:1px solid var(--line);padding-top:14px">Sistem Informasi Anggaran · Design by: <b>yb_wiguna</b> · Versi 2.1 (29 Desember 2026)</div></footer>
+<footer class="band" style="padding-top:8px;padding-bottom:28px"><div class="wrap hint" style="border-top:1px solid var(--line);padding-top:14px">Sistem Informasi Anggaran · Design by: <b>yb_wiguna</b> · Versi 2.2 (29 Desember 2026)</div></footer>
 <div id="toast" role="status"><span id="toastT"></span><button id="toastB" type="button" hidden>Urungkan</button></div>
 
 <script>
@@ -779,7 +779,7 @@ async function buatPDF(sheets){if(!window.jspdf)await skrip('lib/jspdf.min.js');
     const baris=(r,ri)=>{r=r||[];const o=[];for(let q=0;q<ks.length;q++){const i=ks[q];let ci=i,c=r[i],ak=i;for(const[k,e]of span){const[rr,a]=k.split(',').map(Number);if(rr===ri&&a<=i&&e>=i){ci=a;c=r[a];ak=e}}
         const st=(c&&c.s)||0;if(ak===i&&c!=null&&typeof(c.v??c)==='string'&&[0,1,2,10,12].includes(st))while(ak+1<nK&&r[ak+1]==null&&!span.has(ri+','+(ak+1)))ak++;
         let n=1;while(q+1<ks.length&&ks[q+1]<=ak){q++;n++}
-        o.push({content:teks(c),colSpan:n,styles:{halign:TG.includes(st)?'center':KN.includes(st)?'right':'left',fontStyle:TB.includes(st)?'bold':'normal',lineWidth:GR.includes(st)?.15:0,fillColor:[3,14].includes(st)?[226,236,250]:false,...(st===1?{fontSize:12}:{})}})}return o};
+        o.push({content:teks(c),colSpan:n,styles:{halign:TG.includes(st)?'center':KN.includes(st)?'right':'left',fontStyle:TB.includes(st)?'bold':'normal',lineWidth:GR.includes(st)?.15:0,fillColor:[3,14].includes(st)&&!(c&&c.polos)?[226,236,250]:false,...(st===1?{fontSize:12}:{})}})}return o};
     const judul=hi>0?sh.rows.slice(0,hi).map(baris).filter(r=>r.some(c=>c.content)):[],kepala=hi>=0?[baris(sh.rows[hi],hi)]:[],isi=sh.rows.slice(hi+1).map((r,i)=>baris(r,i+hi+1));
     const jl=sh.cols.reduce((a,v,i)=>a+(skip.has(i)?0:v),0)||1;let fs,cs={},pad=.9;
     if(sh.onePage){fs=10.5;pad=.45;ks.forEach((i,q)=>cs[q]={cellWidth:(sh.cols[i]||10)/jl*lebar})}
@@ -1473,11 +1473,16 @@ function mulaiContoh(){contoh=true;const y='2026',S={a:'ALAT TULIS KANTOR Penyed
   months['2026-12']={bulan:'2026-12',rows:[r('KAS','Sisa GU','2026-12-01','TUNAI','','SALDO TUNAI',c.tunai,0),r('KAS','Sisa GU','2026-12-01','BANK','','SALDO GIRO',c.giro,0),b('a','a','2026-12-03','BANK','CV CONTOH JAYA','Biaya belanja ATK sesuai SP.',2100000),b('m','m','2026-12-04','TUNAI','SITI CONTOH','Belanja konsumsi rapat evaluasi',1000000),b('m','m','2026-12-08','TUNAI','SITI CONTOH','Belanja konsumsi rapat evaluasi',1000000)]};
   cur='2026-12';$('#fTgl').value='2026-12-10';fillSelects();renderAll()}
 $('#contohOn').addEventListener('click',()=>{mulaiContoh()});$('#contohOff').addEventListener('click',()=>{akhiriContoh();location.hash='#master'});
-$('#agXlsx').addEventListener('click',()=>{const y=thn(),A=data().filter(x=>x.pagu!=null||x.re).sort((a,b)=>TK.reduce((r,t)=>r||a[t].localeCompare(b[t]),0)),H=['NO','PROGRAM','KEGIATAN','SUB KEGIATAN','AKTIVITAS','REKENING BELANJA','PAGU MURNI','PAGU SEKARANG',...BLNP.map(b=>'JATAH '+b.toUpperCase()),'REALISASI','SISA','SERAPAN %'];
-  const rows=[[{v:'ANGGARAN DAN REALISASI TAHUN '+y,s:1}],[{v:master?.unit||'',s:2}],[],H.map(v=>({v,s:3}))];A.forEach((x,i)=>{const n=i+5;rows.push([{v:i+1,s:9},...['p','kg','s','akt','rek'].map(t=>({v:x[t],s:4})),{v:x.i?.murni||0,s:5},{v:x.pagu||0,s:5},...x.rn.map(v=>({v,s:5})),{v:x.re,s:5},{f:`H${n}-U${n}`,v:(x.pagu||0)-x.re,s:5},{v:x.pagu?Math.round(x.re/x.pagu*10000)/100:0,s:9}])});
-  const e=rows.length,L=[...'GHIJKLMNOPQRSTUV'],val=[x=>x.i?.murni||0,x=>x.pagu||0,...BLNP.map((_,m)=>x=>x.rn[m]),x=>x.re,x=>(x.pagu||0)-x.re];rows.push([{v:'JUMLAH',s:7},...Array(5).fill({s:7}),...L.map((c,i)=>({f:`SUM(${c}5:${c}${e})`,v:jml(A.map(val[i])),s:8})),{s:7}]);
-  const rc2=[['PROGRAM','KEGIATAN','SUB KEGIATAN','AKTIVITAS','REKENING BELANJA','KETERANGAN','URAIAN RINCIAN','VOLUME','HARGA SATUAN','JUMLAH'].map(v=>({v,s:3})),...A.flatMap(x=>x.rinci.map(r=>[...['p','kg','s','akt','rek'].map(t=>({v:x[t],s:4})),{v:r.ket||'',s:4},{v:r.u,s:4},{v:r.kf,s:4},{v:r.h,s:5},{v:r.t,s:5}]))];
-  save([{name:'ANGGARAN',pdfSkip:[1,2,3],cols:[5,34,34,40,30,46,16,16,...Array(12).fill(14),16,16,10],merges:['A1:W1','A2:W2',`A${e+1}:F${e+1}`],rows},...(rc2.length>1?[{name:'RINCIAN',cols:[34,34,40,30,46,24,44,18,15,16],rows:rc2}]:[])],'Anggaran_'+y+'.xlsx')});
+/* ekspor anggaran: hanya anggaran, berjenjang dari program sampai rincian */
+$('#agXlsx').addEventListener('click',()=>{const y=thn(),A=data().filter(x=>x.pagu).sort((a,b)=>TK.reduce((r,t)=>r||a[t].localeCompare(b[t]),0)||(rc(a.rek)<rc(b.rek)?-1:1));if(!A.length){toast('Belum ada anggaran '+y+'.');return}
+  const rows=[[{v:'RINCIAN ANGGARAN BELANJA TAHUN '+y,s:1}],[{v:master?.unit||'',s:2}],[],['KODE','URAIAN','VOLUME','HARGA SATUAN','JUMLAH'].map(v=>({v,s:3}))],merges=['A1:E1','A2:E2'],NMT=['Program','Kegiatan','Sub kegiatan','Aktivitas'];
+  const judul=(k,u,n,polos)=>{rows.push([...[k,u,'',''].map(v=>({v,s:14,polos})),{v:n,s:8}]);merges.push(`B${rows.length}:D${rows.length}`)};
+  const turun=(V,d)=>{if(d<4){const M=new Map();for(const x of V)(M.get(x[TK[d]])||M.set(x[TK[d]],[]).get(x[TK[d]])).push(x);for(const[n,G]of M){if(!(d===3&&n===G[0].s))judul(NMT[d],n+(d===3&&G[0].e?.aktK?' ('+G[0].e.aktK+')':''),jml(G.map(x=>x.pagu)));turun(G,d+1)}return}
+    for(const x of V){const m=/^([\d.]+)\s+(.*)$/.exec(x.rek);judul(m?m[1]:'',m?m[2]:x.rek,x.pagu,true);let kt='';
+      for(const r of x.rinci){if((r.ket||'')!==kt){kt=r.ket||'';if(kt&&!(idA(kt)&&idA(kt)===idA(x.akt)))rows.push([{v:'',s:4},{v:kt+':',s:4},{v:'',s:4},{v:'',s:4},{v:'',s:4}])}
+        rows.push([{v:'',s:4},{v:'- '+r.u+(r.sp?' ('+r.sp+')':''),s:4},{v:r.kf||'',s:9},{v:r.h||0,s:5},{v:r.t,s:5}])}}};
+  turun(A,0);rows.push([{v:'JUMLAH ANGGARAN',s:7},{s:7},{s:7},{s:7},{v:jml(A.map(x=>x.pagu)),s:8}]);merges.push(`A${rows.length}:D${rows.length}`);
+  save([{name:'ANGGARAN',orient:'portrait',cols:[20,72,18,16,18],merges,rows}],'Anggaran_'+y+'.xlsx')});
 $('#kodeNo').addEventListener('change',e=>{master.kodeNomor=e.target.value.trim().toUpperCase()||'PLSEW';saveMaster();renderMaster();toast('Kode nomor disimpan.')});
 
 /* ---------- rekap per rekening ---------- */
