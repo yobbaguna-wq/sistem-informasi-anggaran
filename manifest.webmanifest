@@ -2,7 +2,7 @@
   "name": "Sistem Informasi Anggaran",
   "short_name": "SI Anggaran",
   "description": "BKU dan kontrol anggaran bendahara dalam satu aplikasi.",
-  "lang": "id", "start_url": "./", "scope": "./", "id": "./",
+  "lang": "id", "start_url": "./", "scope": "./", "id": "/sistem-informasi-anggaran/",
   "display": "standalone", "orientation": "any",
   "background_color": "#dbeafe", "theme_color": "#0050c8",
   "icons": [

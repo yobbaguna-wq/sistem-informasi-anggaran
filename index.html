@@ -239,7 +239,7 @@ body.lihat main :is(input,select,textarea):not(.okl){pointer-events:none;backgro
 <header class="band"><div class="wrap">
   <div class="top">
     <div class="logo"><img src="icons/icon-192.png" alt="" width="52" height="52"><div><h1>Sistem Informasi Anggaran</h1><div class="unit c" id="unit">Memuat data…</div></div></div>
-    <div class="mon"><span id="taW" hidden><label for="taSel" style="color:#fff">Tahun anggaran</label> <select id="taSel"></select></span><span id="perW"><label for="monSel" style="color:#fff">Periode</label> <select id="monSel" aria-label="Pilih bulan"></select><button class="btn s" id="monNew" type="button">+ Periode baru</button></span><a class="btn s lk" href="#master">Data</a></div>
+    <div class="mon"><span id="taW" hidden><label for="taSel" style="color:#fff">Tahun anggaran</label> <select id="taSel"></select></span><span id="perW"><label for="monSel" style="color:#fff">Periode</label> <select id="monSel" aria-label="Pilih bulan"></select><button class="btn s" id="monNew" type="button">+ Periode baru</button></span><button class="btn s" id="pasang" type="button" hidden>Pasang aplikasi</button><a class="btn s lk" href="#master">Data</a></div>
   </div>
   <div class="note" id="monPanel" hidden style="margin-top:14px;color:var(--ink)">
     <div class="row"><div class="f"><label for="monIn">Bulan</label><input type="month" id="monIn"></div>
@@ -485,7 +485,7 @@ body.lihat main :is(input,select,textarea):not(.okl){pointer-events:none;backgro
 </div></div>
 </main>
 <datalist id="dlNama"></datalist><datalist id="dlGrup"></datalist>
-<footer class="band" style="padding-top:8px;padding-bottom:28px"><div class="wrap hint" style="border-top:1px solid var(--line);padding-top:14px">Sistem Informasi Anggaran · Design by: <b>yb_wiguna</b> · Versi 1.2 (29 Desember 2026)</div></footer>
+<footer class="band" style="padding-top:8px;padding-bottom:28px"><div class="wrap hint" style="border-top:1px solid var(--line);padding-top:14px">Sistem Informasi Anggaran · Design by: <b>yb_wiguna</b> · Versi 1.3 (29 Desember 2026)</div></footer>
 <div id="toast" role="status"><span id="toastT"></span><button id="toastB" type="button" hidden>Urungkan</button></div>
 
 <script>
@@ -1008,6 +1008,8 @@ $('#lhKeluar').addEventListener('click',async e=>{const b=e.currentTarget;if(!b.
   for(const k of Object.keys(months))await db?.doc('bku/'+k).delete().catch(()=>{});await db?.doc('master/source').set(DEF_MASTER()).catch(()=>{});await HD('readwrite',s=>s.delete('file')).catch(()=>{});try{localStorage.removeItem('ba-lihat')}catch{}location.reload()});
 for(const i of['q','agQ','agF','blMode','blM','blF','blQ','rrUpto','rrSub','pjJenis','pjMode','tbCek','msQ','dbLv','dbM','inXlsx','agXlsx','pjXlsx','pjCopy','rkXlsx','rkAll','tbXlsx','bpXlsx','rrXlsx','bkLoad'])$('#'+i).classList.add('okl');
 for(const t of['click','beforeinput','input','change','submit','drop','paste'])document.addEventListener(t,e=>{if(!lihat||!e.target.closest)return;const el=e.target.closest('main button,main input,main select,main textarea,main form,main [contenteditable],#monPanel,#monNew');if(!el||el.closest('.okl,#dbSm,#brMore'))return;e.preventDefault();e.stopImmediatePropagation();toast('Mode lihat saja. Perubahan dilakukan di laptop operator.')},true);
+let mauPasang=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();mauPasang=e;$('#pasang').hidden=false});addEventListener('appinstalled',()=>{$('#pasang').hidden=true;toast('Aplikasi terpasang.')});
+$('#pasang').addEventListener('click',async()=>{if(!mauPasang)return;const e=mauPasang;mauPasang=null;$('#pasang').hidden=true;await e.prompt()});
 lhInfo();(async()=>{try{if(lihat)fh=await HD('readonly',s=>s.get('file'))||null;else fd=await HD('readonly',s=>s.get('folder'))||null}catch{}lhInfo();if(lihat)intip();else if(fd)setTimeout(kirim,2500)})();
 
 /* ---------- Generate AI uraian ---------- */
