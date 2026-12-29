@@ -266,7 +266,7 @@ body.lihat main :is(input,select,textarea):not(.okl){pointer-events:none;backgro
   <div id="contohBar" class="note" hidden><b>Ini data contoh</b>, tidak disimpan. Silakan coba semua tombolnya. <button class="btn s" id="contohOff" type="button" style="margin-top:6px">Kosongkan dan pakai data saya</button></div>
   <div id="brKosong" class="kosong" hidden>
     <h2>Mulai dari tiga langkah</h2>
-    <ol><li><b>Anggaran.</b> Upload RKA Belanja (PDF dari SIPD) di menu Anggaran.</li><li><b>Realisasi.</b> Bagi pagu ke bulan-bulan. Ini jatah SPJ tiap bulan.</li><li><b>BKU.</b> Input SPJ dan belanja LS. Anggaran berkurang sendiri.</li></ol>
+    <ol><li><b>Anggaran.</b> Upload RKA Belanja (PDF dari SIPD) di menu Anggaran.</li><li><b>Bagi per bulan.</b> Tekan Bagi per bulan di menu Anggaran. Ini jatah SPJ tiap bulan.</li><li><b>BKU.</b> Input SPJ dan belanja LS. Realisasi terisi dan pagu berkurang sendiri.</li></ol>
     <div class="row"><a class="btn p lk" href="#anggaran">Masukkan anggaran</a><button class="btn" id="contohOn" type="button">Coba data contoh dulu</button><a class="btn lk" href="#master">Ambil data aplikasi lama</a></div>
   </div>
   <div id="brIsi" hidden>
@@ -413,6 +413,7 @@ body.lihat main :is(input,select,textarea):not(.okl){pointer-events:none;backgro
 </section>
 
 <section id="v-anggaran" hidden>
+  <div class="row jl" role="group" aria-label="Anggaran" style="margin-bottom:14px"><a class="btn lk p" href="#anggaran">Rincian anggaran</a><a class="btn lk" href="#bagi">Bagi per bulan</a></div>
   <h2 id="agTitle">Anggaran</h2>
   <div class="grid3" id="agFig"></div>
   <div class="row" style="margin:14px 0"><label class="btn p up2">Upload RKA (PDF SIPD)<input type="file" id="rkFile" accept="application/pdf,.pdf" multiple></label><button class="btn" id="mnBuka" type="button">+ Tambah manual</button><button class="btn" id="agXlsx" type="button">Ekspor</button></div>
@@ -435,10 +436,11 @@ body.lihat main :is(input,select,textarea):not(.okl){pointer-events:none;backgro
 </section>
 
 <section id="v-bulanan" hidden>
+  <div class="row jl" id="bgSw" hidden role="group" aria-label="Anggaran" style="margin-bottom:14px"><a class="btn lk" href="#anggaran">Rincian anggaran</a><a class="btn lk p" href="#bagi">Bagi per bulan</a></div>
   <h2 id="blT">Bagi anggaran per bulan</h2>
-  <p class="hint">Angka di sini menjadi jatah SPJ tiap bulan dan dipakai untuk memeriksa saat Anda menginput realisasi.</p>
+  <p class="hint">Angka di sini menjadi jatah SPJ tiap bulan dan dipakai untuk memeriksa saat Anda menginput BKU.</p>
   <div class="grid3" id="blFig"></div>
-  <div class="tools"><div class="f"><label for="blMode">Lihat</label><select id="blMode"><option value="jejer">Realisasi per bulan berjejer</option><option value="bln">Jatah dan SPJ satu bulan</option><option value="rek">Bagi anggaran per bulan</option></select></div><div class="f" id="blUW" hidden><label for="blU">Sampai bulan</label><select id="blU"></select></div><div class="f" id="blIW" hidden><label for="blI">Isi tabel</label><select id="blI"><option value="r">Realisasi saja</option><option value="j">Realisasi dan jatah</option></select></div><div class="f" id="blMW" hidden><label for="blM">Bulan</label><select id="blM"></select></div><div class="f" id="blFW"><label for="blF">Tampilkan</label><select id="blF"><option value="">Semua rekening</option><option value="belum">Belum selesai dibagi</option><option value="rencana">Realisasi melebihi rencana</option><option value="lambat">Terserap di bawah 50% rencana</option></select></div><div class="f" style="flex:1"><label for="blQ">Cari</label><input id="blQ" type="search"></div><button class="btn p okl" id="blXl" type="button" hidden>Ekspor</button></div>
+  <div class="tools"><div class="f" id="blLW"><label for="blMode">Lihat</label><select id="blMode"><option value="jejer">Realisasi per bulan berjejer</option><option value="bln">Jatah dan SPJ satu bulan</option></select></div><div class="f" id="blUW" hidden><label for="blU">Sampai bulan</label><select id="blU"></select></div><div class="f" id="blIW" hidden><label for="blI">Isi tabel</label><select id="blI"><option value="r">Realisasi saja</option><option value="j">Realisasi dan jatah</option></select></div><div class="f" id="blMW" hidden><label for="blM">Bulan</label><select id="blM"></select></div><div class="f" id="blFW"><label for="blF">Tampilkan</label><select id="blF"><option value="">Semua rekening</option><option value="belum">Belum selesai dibagi</option><option value="rencana">Realisasi melebihi rencana</option><option value="lambat">Terserap di bawah 50% rencana</option></select></div><div class="f" style="flex:1"><label for="blQ">Cari</label><input id="blQ" type="search"></div><button class="btn p okl" id="blXl" type="button" hidden>Ekspor</button></div>
   <div id="blList"></div>
 </section>
 
@@ -487,7 +489,7 @@ body.lihat main :is(input,select,textarea):not(.okl){pointer-events:none;backgro
 </main>
 <dialog id="dlEk" aria-labelledby="dlEkT"><b id="dlEkT">Simpan sebagai</b><div class="row"><button class="btn p" data-f="pdf" type="button">PDF</button><button class="btn p" data-f="xlsx" type="button">Excel</button><button class="btn" data-f="" type="button">Batal</button></div></dialog>
 <datalist id="dlNama"></datalist><datalist id="dlGrup"></datalist>
-<footer class="band" style="padding-top:8px;padding-bottom:28px"><div class="wrap hint" style="border-top:1px solid var(--line);padding-top:14px">Sistem Informasi Anggaran · Design by: <b>yb_wiguna</b> · Versi 1.9 (29 Desember 2026)</div></footer>
+<footer class="band" style="padding-top:8px;padding-bottom:28px"><div class="wrap hint" style="border-top:1px solid var(--line);padding-top:14px">Sistem Informasi Anggaran · Design by: <b>yb_wiguna</b> · Versi 2.0 (29 Desember 2026)</div></footer>
 <div id="toast" role="status"><span id="toastT"></span><button id="toastB" type="button" hidden>Urungkan</button></div>
 
 <script>
@@ -678,11 +680,12 @@ function renderMaster(){if(!master)return;if(document.activeElement?.id!=='kodeN
   const P=master.pelaksana.map((p,i)=>({...p,i})).filter(p=>!q||(p.nama+' '+p.grup+' '+p.npwp).toLowerCase().includes(q));
   $('#msPel').innerHTML=P.map(p=>`<div class="pel" data-i="${p.i}"><b>${esc(p.nama)}</b><span class="g sub">${esc(p.grup)}</span><input class="np" data-a="np" value="${esc(p.npwp)}" placeholder="NPWP / NIP" aria-label="NPWP atau NIP ${esc(p.nama)}"><button class="btn s x" data-a="delp">Hapus</button></div>`).join('')||'<p class="empty">Tidak ada.</p>'}
 function renderView(){try{renderView0()}catch(e){console.error(e)}}
-const VIEWS=['beranda','anggaran','bulanan','input','ls','pajak','rekap','bp40','selisih','master'],LAP=['pajak','rekap','bp40','selisih'];
+let bagi=false,blDari='';
+const VIEWS=['beranda','anggaran','bagi','bulanan','input','ls','pajak','rekap','bp40','selisih','master'],LAP=['pajak','rekap','bp40','selisih'];
 function renderView0(){segar();const v=(location.hash||'#beranda').slice(1),ok=VIEWS.includes(v)?v:'beranda';
-  for(const s of VIEWS)$('#v-'+s).hidden=s!==ok;const lap=LAP.includes(ok);$('#subnav').hidden=!lap;$('#figs').hidden=!['input','rekap'].includes(ok)||!cur;const ta=['beranda','anggaran','bulanan','ls'].includes(ok);if(!ta&&thPilih){thPilih=null;segar()}$('#taW').hidden=!ta;$('#perW').hidden=ta||ok==='master'&&!cur;if(ta)isiTahun();
-  document.querySelectorAll('#tabs a').forEach(a=>{const h=a.getAttribute('href').slice(1);a.classList.toggle('on',h===ok||(h==='pajak'&&lap)||(h==='input'&&ok==='ls'))});document.querySelectorAll('#subnav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+ok));
-  if(ok==='beranda')renderBeranda();if(ok==='input'){const k=terkunci();$('#lockBox').hidden=!k;$('#frmCard').hidden=k;$('#kunci').hidden=k||!cur;renderRows();hintSisa()}if(ok==='anggaran')renderAnggaran();if(ok==='bulanan')renderBulanan();if(ok==='ls')renderLS();if(ok==='pajak')renderPajak();if(ok==='rekap')renderRekap();if(ok==='bp40')renderBp40();if(ok==='selisih')renderSelisih();if(ok==='master'){renderMaster();bkInfo();cariLama()}}
+  bagi=ok==='bagi';for(const s of VIEWS)if(s!=='bagi')$('#v-'+s).hidden=s!==(bagi?'bulanan':ok);if((bagi||ok==='bulanan')&&blDari!==ok){if(blDari)$('#blQ').value='';blDari=ok}const lap=LAP.includes(ok);$('#subnav').hidden=!lap;$('#figs').hidden=!['input','rekap'].includes(ok)||!cur;const ta=['beranda','anggaran','bagi','bulanan','ls'].includes(ok);if(!ta&&thPilih){thPilih=null;segar()}$('#taW').hidden=!ta;$('#perW').hidden=ta||ok==='master'&&!cur;if(ta)isiTahun();
+  document.querySelectorAll('#tabs a').forEach(a=>{const h=a.getAttribute('href').slice(1);a.classList.toggle('on',h===ok||(h==='pajak'&&lap)||(h==='input'&&ok==='ls')||(h==='anggaran'&&bagi))});document.querySelectorAll('#subnav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+ok));
+  if(ok==='beranda')renderBeranda();if(ok==='input'){const k=terkunci();$('#lockBox').hidden=!k;$('#frmCard').hidden=k;$('#kunci').hidden=k||!cur;renderRows();hintSisa()}if(ok==='anggaran')renderAnggaran();if(ok==='bulanan'||bagi)renderBulanan();if(ok==='ls')renderLS();if(ok==='pajak')renderPajak();if(ok==='rekap')renderRekap();if(ok==='bp40')renderBp40();if(ok==='selisih')renderSelisih();if(ok==='master'){renderMaster();bkInfo();cariLama()}}
 function renderAll(){renderMonths();renderFigs();renderView()}
 
 /* ---------- form ---------- */
@@ -1198,8 +1201,8 @@ $('#agQ').addEventListener('input',renderAnggaran);$('#agF').addEventListener('c
 
 /* ---------- langkah 2: bagi per bulan ---------- */
 $('#blM').innerHTML=$('#dbM').innerHTML=BLNP.map((b,i)=>`<option value="${i}">${b}</option>`).join('');let blPilih=null,dbPilih=null;
-function renderBulanan(){if(!master)return;const m=mB(),q=$('#blQ').value.trim().toLowerCase(),fl=$('#blF').value,mode=$('#blMode').value,A=data().filter(x=>x.pagu!=null||x.re),pg=jml(A.map(x=>x.pagu)),rn=jml(A.map(x=>jml(x.rn)));
-  const jj=mode==='jejer';$('#blT').textContent=jj?'Realisasi per bulan '+thn()+($('#blU').value==='12'?'':' s/d '+BLNP[$('#blU').value-1]):'Bagi anggaran '+thn()+' per bulan';$('#blMW').hidden=mode!=='bln';$('#blFW').hidden=mode!=='rek';$('#blUW').hidden=$('#blIW').hidden=$('#blXl').hidden=!jj;$('#blT').nextElementSibling.hidden=jj;
+function renderBulanan(){if(!master)return;const m=mB(),q=$('#blQ').value.trim().toLowerCase(),fl=$('#blF').value,mode=bagi?'rek':$('#blMode').value,A=data().filter(x=>x.pagu!=null||x.re),pg=jml(A.map(x=>x.pagu)),rn=jml(A.map(x=>jml(x.rn)));
+  const jj=mode==='jejer';$('#blT').textContent=jj?'Realisasi per bulan '+thn()+($('#blU').value==='12'?'':' s/d '+BLNP[$('#blU').value-1]):(bagi?'Bagi anggaran '+thn()+' per bulan':'Jatah dan SPJ '+thn());$('#bgSw').hidden=!bagi;$('#blLW').hidden=bagi;$('#blMW').hidden=mode!=='bln';$('#blFW').hidden=mode!=='rek';$('#blUW').hidden=$('#blIW').hidden=$('#blXl').hidden=!jj;$('#blT').nextElementSibling.hidden=jj;
   $('#blFig').hidden=jj;$('#blFig').innerHTML=[['Pagu',pg],['Sudah dibagi',rn],['Belum dibagi',pg-rn]].map(([l,v])=>`<div class="stat"><span>${l}</span><b class="${v<0?'neg':''}">${esc(rp(v))}</b></div>`).join('');
   const cocok=x=>!q||(x.akt+' '+x.s+' '+x.rek).toLowerCase().includes(q);renderBulanan.A=A;
   if(jj){const up=+$('#blU').value||12,V=A.filter(cocok),j=$('#blI').value==='j',S=(G,k)=>BLNP.slice(0,up).map((_,i)=>jml(G.map(x=>x[k][i]))),n=v=>v?esc(fmt(v)):'–',
@@ -1222,7 +1225,7 @@ $('#blList').addEventListener('click',e=>{const s=e.target.closest('summary');if
   const d=e.target.closest('.rk'),x=renderBulanan.A.find(z=>z.k===d.dataset.k),pil=+(d.querySelector('.blk')?.value||0);if(x.pagu==null){toast('Isi pagu dulu di menu Anggaran.');return}
   ubahAg(x.sub,x.rek,o=>{if(a==='rata')o.rencana=bagiRata(x);if(a==='satu')o.rencana[pil]+=x.pagu-jml(x.rn);if(a==='nol')o.rencana=nol12();if(a==='pangkas'){let l=jml(x.rn)-x.pagu;for(let i=11;i>=0&&l>0;i--){const c=Math.min(l,Math.max(0,o.rencana[i]-x.b[i]));o.rencana[i]-=c;l-=c}if(l>0)toast('Masih kelebihan '+rp(l)+' karena sudah direalisasikan.')}})});
 $('#blList').addEventListener('change',e=>{if(!e.target.matches('.agr'))return;const d=e.target.closest('.rk'),k=d.dataset.k,m=+e.target.dataset.m,v=parseNum(e.target.value);ubahAg(d.dataset.sub,d.dataset.rek,o=>{o.rencana[m]=v});const nx=[...document.querySelectorAll('#blList .rk')].find(z=>z.dataset.k===k)?.querySelector(`.agr[data-m="${m+1}"]`);if(nx){nx.focus({preventScroll:true});nx.select()}});
-$('#blQ').addEventListener('input',renderBulanan);for(const i of['blF','blMode','blI'])$('#'+i).addEventListener('change',renderBulanan);$('#blMode').value=['bln','rek'].includes(lsGet('ba-blmode'))?lsGet('ba-blmode'):'jejer';$('#blMode').addEventListener('change',e=>lsSet('ba-blmode',e.target.value));$('#blXl').addEventListener('click',eksporRealisasi);$('#blU').innerHTML=BLNP.map((b,i)=>`<option value="${i+1}">${b}</option>`).join('');$('#blU').value='12';$('#blU').addEventListener('change',renderBulanan);$('#blM').addEventListener('change',e=>{blPilih=+e.target.value;renderBulanan()});
+$('#blQ').addEventListener('input',renderBulanan);for(const i of['blF','blMode','blI'])$('#'+i).addEventListener('change',renderBulanan);$('#blMode').value=lsGet('ba-blmode')==='bln'?'bln':'jejer';$('#blMode').addEventListener('change',e=>lsSet('ba-blmode',e.target.value));$('#blXl').addEventListener('click',eksporRealisasi);$('#blU').innerHTML=BLNP.map((b,i)=>`<option value="${i+1}">${b}</option>`).join('');$('#blU').value='12';$('#blU').addEventListener('change',renderBulanan);$('#blM').addEventListener('change',e=>{blPilih=+e.target.value;renderBulanan()});
 
 /* ---------- dashboard ---------- */
 const warnaS=v=>v>100?'#c4320a':v>=75?'#0b8a7d':v>=40?'#0054d1':'#e09b00';
@@ -1245,7 +1248,7 @@ let semuaS=false;
 function kurva(R,A,pg){const el=$('#dbK'),W=Math.max(280,el.clientWidth||320),H=220,L=38,B=24,T=12,w=W-L-10,h=H-T-B,mx=Math.max(pg,R[11],A[11],1),X=i=>L+w*i/11,Y=v=>T+h-h*v/mx,ak=cur&&thn()===thBku()?mB():thn()<today().slice(0,4)?11:-1,ln=(a,n)=>a.slice(0,n+1).map((v,i)=>X(i).toFixed(1)+','+Y(v).toFixed(1)).join(' ');
   el.innerHTML=`<svg width="100%" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Kurva kumulatif rencana dan realisasi">${[0,25,50,75,100].map(q=>`<line x1="${L}" x2="${W-10}" y1="${Y(mx*q/100)}" y2="${Y(mx*q/100)}" stroke="#b3cdf3"/><text x="${L-5}" y="${Y(mx*q/100)+4}" text-anchor="end" font-size="11" fill="#41527c">${q}%</text>`).join('')}${BLN.map((b,i)=>W<420&&i%2?'':`<text x="${X(i)}" y="${H-6}" text-anchor="middle" font-size="11" fill="#41527c">${b}</text>`).join('')}${R[11]?`<polyline points="${ln(R,11)}" fill="none" stroke="#d99a00" stroke-width="2.5" stroke-dasharray="6 4"/>`:''}${ak>=0?`<polyline points="${ln(A,ak)}" fill="none" stroke="#0054d1" stroke-width="3"/><circle cx="${X(ak)}" cy="${Y(A[ak])}" r="4.5" fill="#0054d1"/>`:''}</svg><div class="two"><span style="color:#855000">– – Rencana ${esc(rp(R[11]))}</span><span style="color:#0054d1">— Realisasi ${esc(rp(A[11]))}</span></div>`}
 $('#dbLv').value='s';$('#dbLv').addEventListener('change',()=>{semuaS=false;renderBeranda()});$('#dbM').addEventListener('change',e=>{dbPilih=+e.target.value;renderBeranda()});$('#dbS').addEventListener('click',e=>{if(e.target.id==='dbSm'){semuaS=true;renderBeranda()}});$('#dbAl').addEventListener('click',e=>{e.preventDefault();$('#dbPA').scrollIntoView({block:'start'})});
-$('#brA').addEventListener('click',e=>{const d=e.target.closest('[data-dob]');if(d){(master.dobelOk=master.dobelOk||[]).push(d.dataset.dob);saveMaster();renderBeranda();return}if(e.target.id==='brMore'){semuaAl=true;renderBeranda();return}const a=e.target.closest('a');if(a){const pr=a.dataset.go==='bulanan'?'bl':'ag';$('#'+pr+'Q').value=a.dataset.q;$('#'+pr+'F').value=a.dataset.fl;if(pr==='bl')$('#blMode').value='rek'}});
+$('#brA').addEventListener('click',e=>{const d=e.target.closest('[data-dob]');if(d){(master.dobelOk=master.dobelOk||[]).push(d.dataset.dob);saveMaster();renderBeranda();return}if(e.target.id==='brMore'){semuaAl=true;renderBeranda();return}const a=e.target.closest('a');if(a){const pr=a.dataset.go==='bagi'?'bl':'ag';$('#'+pr+'Q').value=a.dataset.q;$('#'+pr+'F').value=a.dataset.fl;if(pr==='bl')blDari=''}});
 function perhatian(){const out=[],y=thn(),A=agInfo(y),B=bulanan(y),m=mB(),add=(lv,t,d,go,x)=>out.push({lv,t,d,go,...x});
   const nama=new Map(agRows().map(x=>[x.k,x]));const NM=k=>nama.get(k)?.rek.replace(/^[\d.]+\s*/,'')||k.split('\u0001')[1],SB=k=>k.split('\u0001')[0];
   for(const[k,b]of B){const a=A.get(k),t=jml(b);if(!a)add('blok',NM(k)+' belum punya pagu','Sudah dibelanjakan '+rp(t)+' · '+SB(k),'anggaran',{q:NM(k),fl:'tanpa'});else if(t>a.pagu)add('blok',NM(k)+' melebihi pagu '+rp(t-a.pagu),SB(k),'anggaran',{q:NM(k),fl:'lebih'})}
@@ -1255,8 +1258,8 @@ function perhatian(){const out=[],y=thn(),A=agInfo(y),B=bulanan(y),m=mB(),add=(l
   const S=Object.keys(months).filter(k=>k.startsWith(y)).sort().flatMap(k=>months[k].rows.filter(r=>isBel(r.sub)&&r.keluar&&r.nama)),ok=new Set(master?.dobelOk||[]),g=new Map();
   for(const r of S){const q=r.nama.trim().toUpperCase();(g.get(q)||g.set(q,[]).get(q)).push(r)}
   for(const L of g.values())for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++)if(mirip(L[i],L[j])&&!ok.has(L[i].id+'|'+L[j].id))add('ingat','Mungkin dobel: '+L[i].nama+' '+rp(L[j].keluar),`${tglID(L[i].tgl)} dan ${tglID(L[j].tgl)} · ${L[j].rek.replace(/^[\d.]+\s*/,'')}`,null,{dob:L[i].id+'|'+L[j].id});
-  for(const[k,a]of A){const b=B.get(k)||nol12(),rn=jml(a.rencana.slice(0,m+1)),re=jml(b.slice(0,m+1));if(jml(a.rencana)&&B.has(k)&&re>rn&&jml(b)<=a.pagu)add('ingat',NM(k)+' melebihi rencana '+rp(re-rn),'Sampai '+BLNP[m]+' · '+SB(k),'bulanan',{q:NM(k),fl:'rencana'});if(jml(a.rencana)>a.pagu)add('ingat','Rencana '+NM(k)+' lebih besar dari pagu',rp(jml(a.rencana)-a.pagu)+' · '+SB(k),'bulanan',{q:NM(k)})}
-  {let n=0,t=0;for(const a of A.values()){const s=a.pagu-jml(a.rencana);if(s>=1){n++;t+=s}}if(n)add('ingat',n+' rekening belum selesai dibagi per bulan',rp(t)+' belum punya jatah bulan','bulanan',{fl:'belum'})}
+  for(const[k,a]of A){const b=B.get(k)||nol12(),rn=jml(a.rencana.slice(0,m+1)),re=jml(b.slice(0,m+1));if(jml(a.rencana)&&B.has(k)&&re>rn&&jml(b)<=a.pagu)add('ingat',NM(k)+' melebihi rencana '+rp(re-rn),'Sampai '+BLNP[m]+' · '+SB(k),'bagi',{q:NM(k),fl:'rencana'});if(jml(a.rencana)>a.pagu)add('ingat','Rencana '+NM(k)+' lebih besar dari pagu',rp(jml(a.rencana)-a.pagu)+' · '+SB(k),'bagi',{q:NM(k)})}
+  {let n=0,t=0;for(const a of A.values()){const s=a.pagu-jml(a.rencana);if(s>=1){n++;t+=s}}if(n)add('ingat',n+' rekening belum selesai dibagi per bulan',rp(t)+' belum punya jatah bulan','bagi',{fl:'belum'})}
   for(const r of lsY(y))if(r.jenis!=='LS')add('ingat','Koreksi '+(r.nilai<0?'mengurangi ':'menambah ')+nmRek(r.rek)+' '+rp(Math.abs(r.nilai)),BLNP[+r.bln.slice(5,7)-1]+': realisasi anggaran beda dari BKU. Betulkan transaksi di BKU, lalu hapus koreksinya.','ls');
   const sl=selisihRows().filter(x=>!slOk(x));if(sl.length)add('ingat',sl.length+' rekening beda dengan Kontrol Anggaran lama','Bandingkan dengan bukti SPJ','selisih');
   if(fd&&fdErr&&!lihat)add('ingat','Data belum terkirim ke folder bersama',fdErr,'master');
@@ -1385,8 +1388,8 @@ function simpanImpor(){const{I,N,hilang}=hitungBeda(),y=im.tahun,j=im.jenis,t=to
   if(nol)for(const h of hilang){const i=I.get(h.k);baru.push({...h.e,pagu:0,murni:j==='APBD murni'?0:i.murni,rencana:i.rencana,rinci:[],tahap:[...(h.e.tahap?.length?h.e.tahap:[{j:'APBD murni',pagu:i.murni,t}]),{j,pagu:0,t}]})}
   const K=new Set(baru.map(e=>AK(e.sub,e.rek)));master.anggaran=master.anggaran.filter(a=>!(a.tahun===y&&K.has(AK(a.sub,a.rek)))).concat(baru);if(im.draf)master.draf=[];
   const n=N.size;im=null;thPilih=y;const ssd=jml([...agInfo(y).values()].map(i=>i.pagu));(master.riwayatPagu=master.riwayatPagu||[]).push({tahun:y,t,j,sebelum:sblm,sesudah:ssd});saveMaster();fillSelects();$('#spBox').hidden=true;tutupT.clear();
-  const bd=jml(baru.map(e=>Math.abs(e.pagu-jml(e.rencana))>=1?1:0));renderView();$('#agAsk').innerHTML=`<div class="note" style="margin:14px 0"><b>Tersimpan. Pagu ${esc(y)} sekarang ${esc(rp(ssd))}</b> (${n} rekening diperbarui). ${bd?`${bd} rekening perlu dibagi per bulan. <a href="#bulanan" id="keBl">Lanjut ke Bulanan</a>`:''}</div>`}
-document.addEventListener('click',e=>{if(e.target.id==='keBl'){$('#blF').value='belum';$('#blMode').value='rek'}});
+  const bd=jml(baru.map(e=>Math.abs(e.pagu-jml(e.rencana))>=1?1:0));renderView();$('#agAsk').innerHTML=`<div class="note" style="margin:14px 0"><b>Tersimpan. Pagu ${esc(y)} sekarang ${esc(rp(ssd))}</b> (${n} rekening diperbarui). ${bd?`${bd} rekening perlu dibagi per bulan. <a href="#bagi" id="keBl">Lanjut bagi per bulan</a>`:''}</div>`}
+document.addEventListener('click',e=>{if(e.target.id==='keBl'){$('#blF').value='belum';$('#blQ').value='';blDari=''}});
 /* sumber lain memakai jalur yang sama */
 function siapKA(d){location.hash='#anggaran';const L=d.data.filter(x=>x&&x.account).map(x=>({p:x.program,kg:x.kegiatan,s:x.subKegiatan||x.sub||'',akt:x.aktivitas||x.activity||'',rek:x.account,ket:'',u:x.keterangan||x.uraian||'',kf:x.qty&&x.unitPrice?`${x.qty} ${x.unit||''}`.trim():'',h:+x.unitPrice||0,t:+(x.budget??x.originalBudget)||0,murni:+(x.originalBudget??x.budget)||0,plan:x.plan,actual:x.actual}));setTimeout(()=>{tanyaImpor(L,{asal:d.asal,tahun:String(d.year)});$('#agAsk').scrollIntoView({block:'start'})},60)}
 
