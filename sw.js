@@ -1,5 +1,5 @@
 // Service worker: membuat aplikasi tetap terbuka tanpa internet.
-const VERSI = 'si-anggaran-v1-4';
+const VERSI = 'si-anggaran-v1-5';
 const INTI = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png',
   './icons/maskable-512.png', './icons/apple-touch-icon.png', './icons/favicon-64.png'];
 const CDN = ['https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js',
