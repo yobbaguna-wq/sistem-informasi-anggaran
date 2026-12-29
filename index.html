@@ -489,7 +489,7 @@ body.lihat main :is(input,select,textarea):not(.okl){pointer-events:none;backgro
 </main>
 <dialog id="dlEk" aria-labelledby="dlEkT"><b id="dlEkT">Simpan sebagai</b><div class="row"><button class="btn p" data-f="pdf" type="button">PDF</button><button class="btn p" data-f="xlsx" type="button">Excel</button><button class="btn" data-f="" type="button">Batal</button></div></dialog>
 <datalist id="dlNama"></datalist><datalist id="dlGrup"></datalist>
-<footer class="band" style="padding-top:8px;padding-bottom:28px"><div class="wrap hint" style="border-top:1px solid var(--line);padding-top:14px">Sistem Informasi Anggaran · Design by: <b>yb_wiguna</b> · Versi 2.0 (29 Desember 2026)</div></footer>
+<footer class="band" style="padding-top:8px;padding-bottom:28px"><div class="wrap hint" style="border-top:1px solid var(--line);padding-top:14px">Sistem Informasi Anggaran · Design by: <b>yb_wiguna</b> · Versi 2.1 (29 Desember 2026)</div></footer>
 <div id="toast" role="status"><span id="toastT"></span><button id="toastB" type="button" hidden>Urungkan</button></div>
 
 <script>
@@ -682,7 +682,7 @@ function renderMaster(){if(!master)return;if(document.activeElement?.id!=='kodeN
 function renderView(){try{renderView0()}catch(e){console.error(e)}}
 let bagi=false,blDari='';
 const VIEWS=['beranda','anggaran','bagi','bulanan','input','ls','pajak','rekap','bp40','selisih','master'],LAP=['pajak','rekap','bp40','selisih'];
-function renderView0(){segar();const v=(location.hash||'#beranda').slice(1),ok=VIEWS.includes(v)?v:'beranda';
+function renderView0(){pecahID();segar();const v=(location.hash||'#beranda').slice(1),ok=VIEWS.includes(v)?v:'beranda';
   bagi=ok==='bagi';for(const s of VIEWS)if(s!=='bagi')$('#v-'+s).hidden=s!==(bagi?'bulanan':ok);if((bagi||ok==='bulanan')&&blDari!==ok){if(blDari)$('#blQ').value='';blDari=ok}const lap=LAP.includes(ok);$('#subnav').hidden=!lap;$('#figs').hidden=!['input','rekap'].includes(ok)||!cur;const ta=['beranda','anggaran','bagi','bulanan','ls'].includes(ok);if(!ta&&thPilih){thPilih=null;segar()}$('#taW').hidden=!ta;$('#perW').hidden=ta||ok==='master'&&!cur;if(ta)isiTahun();
   document.querySelectorAll('#tabs a').forEach(a=>{const h=a.getAttribute('href').slice(1);a.classList.toggle('on',h===ok||(h==='pajak'&&lap)||(h==='input'&&ok==='ls')||(h==='anggaran'&&bagi))});document.querySelectorAll('#subnav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+ok));
   if(ok==='beranda')renderBeranda();if(ok==='input'){const k=terkunci();$('#lockBox').hidden=!k;$('#frmCard').hidden=k;$('#kunci').hidden=k||!cur;renderRows();hintSisa()}if(ok==='anggaran')renderAnggaran();if(ok==='bulanan'||bagi)renderBulanan();if(ok==='ls')renderLS();if(ok==='pajak')renderPajak();if(ok==='rekap')renderRekap();if(ok==='bp40')renderBp40();if(ok==='selisih')renderSelisih();if(ok==='master'){renderMaster();bkInfo();cariLama()}}
@@ -1354,11 +1354,23 @@ $('#spLanjut').addEventListener('click',()=>{const D=draf(),b=D.find(d=>!d.s);if
 /* ---------- periksa lalu simpan: SIPD, Kontrol Anggaran ---------- */
 let im=null;const kt=s=>new Set(tKode(s).toUpperCase().replace(/[^A-Z0-9 ]/g,' ').split(/\s+/).filter(w=>w.length>2)),skor=(a,b)=>{const A=kt(a),B=kt(b);let n=0;for(const w of A)if(B.has(w))n++;return n/((A.size+B.size-n)||1)};
 const adaReal=y=>Object.keys(months).some(k=>k.startsWith(y)&&months[k].rows.some(r=>isBel(r.sub)&&r.keluar));
-function tanyaImpor(L,o){const G=new Map();for(const x of L){const s=tKode(x.s),akt=bPenanda(tKode(x.akt))||s,nama=bersih(ur(akt)===ur(s)?s:akt+' '+s)||'TANPA SUB KEGIATAN';let g=G.get(nama);if(!g)G.set(nama,g={nama,aktK:x.aktK||'',p:tKode(x.p),kg:tKode(x.kg),s,akt,rek:new Map()});
+/* mulai 2027: aktivitas yang keterangannya berupa "ID 2130925" dipecah, satu aktivitas per ID */
+const idA=x=>(/^ID\s+(\d{5,})\b/i.exec(bersih(x))||[])[1]||'',aktID=(ket,akt)=>idA(akt)||!idA(ket)?akt:'ID '+idA(ket)+' '+akt;
+function pecahID(){if(!master?.anggaran||lihat||contoh)return false;const A=master.anggaran,hsl=[],buang=new Set();
+  for(const a of A){if(!(a.tahun>='2027')||!a.rinci?.length||idA(a.akt)||!a.rinci.every(r=>idA(r.ket)))continue;
+    const k=AK(a.sub,a.rek),t=jml(a.rinci.map(r=>r.t));if(Math.abs(t-a.pagu)>=1||(a.murni??a.pagu)!==a.pagu||(a.tahap||[]).length>1||jml(a.rencana||[])||jml(bulanan(a.tahun).get(k)||[]))continue;
+    const M=new Map();for(const r of a.rinci)(M.get(idA(r.ket))||M.set(idA(r.ket),[]).get(idA(r.ket))).push(r);buang.add(a);
+    for(const[id,R]of M){const akt='ID '+id+' '+a.akt,p=jml(R.map(r=>r.t));hsl.push({...a,akt,sub:bersih(akt+' '+a.s),pagu:p,murni:p,rencana:nol12(),rinci:R,tahap:(a.tahap||[]).map(h=>({...h,pagu:p}))})}}
+  if(!hsl.length)return false;const no=A.findIndex(a=>buang.has(a)),lamaS=new Set([...buang].map(a=>a.sub));hsl.sort((x,y)=>idA(x.akt)-idA(y.akt)||(rc(x.rek)<rc(y.rek)?-1:1));
+  const sisa=A.filter(a=>!buang.has(a));sisa.splice(A.slice(0,no).filter(a=>!buang.has(a)).length,0,...hsl);master.anggaran=sisa;
+  const pakai=new Set(sisa.map(a=>canon(a.sub)).concat(Object.values(months).flatMap(m=>m.rows.map(r=>r.sub)),(master.ls||[]).map(r=>canon(r.sub))));let at=master.subs.findIndex(x=>lamaS.has(x.nama));if(at<0)at=master.subs.findIndex(x=>!isBel(x.nama));if(at<0)at=master.subs.length;
+  const S=new Map();for(const e of hsl)(S.get(e.sub)||S.set(e.sub,[]).get(e.sub)).push(e.rek);master.subs.splice(at,0,...[...S].filter(([n])=>!master.subs.some(x=>x.nama===n)).map(([nama,reks])=>({nama,reks})));
+  master.subs=master.subs.filter(x=>!lamaS.has(x.nama)||pakai.has(x.nama));saveMaster();fillSelects();return true}
+function tanyaImpor(L,o){const G=new Map();if((o.tahun||'')>='2027')L=L.map(x=>({...x,akt:aktID(x.ket,x.akt)}));for(const x of L){const s=tKode(x.s),akt=bPenanda(tKode(x.akt))||s,nama=bersih(ur(akt)===ur(s)?s:akt+' '+s)||'TANPA SUB KEGIATAN';let g=G.get(nama);if(!g)G.set(nama,g={nama,aktK:x.aktK||'',p:tKode(x.p),kg:tKode(x.kg),s,akt,rek:new Map()});
     const c=rc(x.rek),r=g.rek.get(c)||{rek:bersih(x.rek),pagu:0,murni:0,rencana:nol12(),ka:nol12(),rinci:[]};r.pagu+=x.t;r.murni+=x.murni??x.t;(x.plan||[]).forEach((v,i)=>r.rencana[i]+=+v||0);(x.actual||[]).forEach((v,i)=>r.ka[i]+=+v||0);if(x.u||x.kf||x.h)r.rinci.push({ket:x.ket||'',u:x.u||'',...(x.sp?{sp:x.sp}:{}),kf:x.kf||'',h:x.h||0,t:x.t,...(x.murni!=null&&Math.abs(x.murni-x.t)>=1&&x.kfl!=null?{b:x.murni}:{})});g.rek.set(c,r)}
   im={...o,G:[...G.values()],pilih:{},jenis:null};if(!im.G.length){toast('Tidak ada rekening yang terbaca.');return}gambarImpor()}
 function cocokSub(){const y=im.tahun,subs=subNames().filter(isBel),R=new Set(Object.keys(months).filter(k=>k.startsWith(y)).flatMap(k=>months[k].rows.map(r=>r.sub)).concat(lsY(y).map(r=>r.sub)));
-  im.G.forEach((g,n)=>{const a=(master.anggaran||[]).find(a=>a.s&&ur(a.s)===ur(g.s)&&ur(a.akt)===ur(g.akt));let b=a?.sub||'',bs=a?1:0;if(!b)for(const s of subs){const ov=[...g.rek.keys()].filter(c=>reksOf(s).some(r=>rc(r)===c)).length/g.rek.size,v=ur(s)===ur(g.nama)?1.1:skor(g.nama,s)*.8+ov*.2;if(v>bs){bs=v;b=s}}g.ke=n in im.pilih?im.pilih[n]:bs>=(R.has(b)?.6:.9)?b:'';g.yakin=bs>.9})}
+  im.G.forEach((g,n)=>{const a=(master.anggaran||[]).find(a=>a.s&&ur(a.s)===ur(g.s)&&ur(a.akt)===ur(g.akt));let b=a?.sub||'',bs=a?1:0;if(!b)for(const s of subs){const ov=[...g.rek.keys()].filter(c=>reksOf(s).some(r=>rc(r)===c)).length/g.rek.size,v=ur(s)===ur(g.nama)?1.1:idA(s)!==idA(g.nama)?0:skor(g.nama,s)*.8+ov*.2;if(v>bs){bs=v;b=s}}g.ke=n in im.pilih?im.pilih[n]:bs>=(R.has(b)?.6:.9)?b:'';g.yakin=bs>.9})}
 function hitungBeda(){const y=im.tahun,I=agInfo(y),N=new Map();for(const g of im.G)for(const[c,r]of g.rek){const sub=g.ke||g.nama,k=AK(sub,r.rek),o=N.get(k);if(o){o.pagu+=r.pagu;o.murni+=r.murni;r.rencana.forEach((v,i)=>o.rencana[i]+=v);r.ka.forEach((v,i)=>o.ka[i]+=v);o.rinci.push(...r.rinci)}else N.set(k,{k,sub,rek:r.rek,p:g.p,kg:g.kg,s:g.s,akt:g.akt,aktK:g.aktK,pagu:r.pagu,murni:r.murni,rencana:[...r.rencana],ka:[...r.ka],rinci:[...r.rinci]})}
   const S=im.lengkap||new Set(),hilang=[...I].filter(([k,v])=>!N.has(k)&&v.pagu&&S.has(ur(v.e.s||'\u0000'))).map(([k,v])=>({k,e:v.e,pagu:v.pagu}));return{I,N,hilang}}
 function gambarImpor(){cocokSub();const{I,N,hilang}=hitungBeda(),y=im.tahun,B=bulanan(y),V=[...N.values()],sb=v=>I.has(v.k)?I.get(v.k).pagu:im.ubah&&v.murni>0?v.murni:null,lama=V.filter(v=>sb(v)!=null),beda=lama.filter(v=>Math.abs(sb(v)-v.pagu)>=1),baru=V.filter(v=>sb(v)==null),tdk=im.ubah?V.filter(v=>I.has(v.k)&&Math.abs(I.get(v.k).pagu-v.murni)>=1&&Math.abs(I.get(v.k).pagu-v.pagu)>=1):[],ada=im.ubah||lama.length>0||hilang.length>0||[...I.values()].some(i=>im.G.some(g=>ur(g.s)===ur(i.e.s)));if(!im.jenis)im.jenis=ada?'PAPBD':'APBD murni';
