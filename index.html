@@ -506,7 +506,7 @@ body.lihat main :is(input,select,textarea):not(.okl){pointer-events:none;backgro
 </main>
 <dialog id="dlEk" aria-labelledby="dlEkT"><b id="dlEkT">Simpan sebagai</b><div class="row"><button class="btn p" data-f="pdf" type="button">PDF</button><button class="btn p" data-f="xlsx" type="button">Excel</button><button class="btn" data-f="" type="button">Batal</button></div></dialog>
 <datalist id="dlNama"></datalist><datalist id="dlGrup"></datalist>
-<footer class="band" style="padding-top:8px;padding-bottom:28px"><div class="wrap hint" style="border-top:1px solid var(--line);padding-top:14px">Sistem Informasi Anggaran · Design by: <b>yb_wiguna</b> · Versi 3.8 (30 Desember 2026)</div></footer>
+<footer class="band" style="padding-top:8px;padding-bottom:28px"><div class="wrap hint" style="border-top:1px solid var(--line);padding-top:14px">Sistem Informasi Anggaran · Design by: <b>yb_wiguna</b> · Versi 3.9 (30 Desember 2026)</div></footer>
 <div id="toast" role="status"><span id="toastT"></span><button id="toastB" type="button" hidden>Urungkan</button></div>
 
 <script>
@@ -897,16 +897,19 @@ const tglPanjang=iso=>new Date(iso+'T00:00:00').toLocaleDateString('id-ID',{day:
 const lastDay=b=>{b=b.slice(0,7);const[y,m]=b.split('-').map(Number);return b+'-'+String(new Date(y,m,0).getDate()).padStart(2,'0')};
 const BPDEF={pemeriksa:{nama:'',nip:'',jabatan:''},bendahara:{nama:'',nip:'',jabatan:''},kota:'',bank:'Saldo Bank',riwayat:[]};
 const bpS=()=>{const s=master?.bp40||{};return{...BPDEF,...s,pemeriksa:{...BPDEF.pemeriksa,...s.pemeriksa},bendahara:{...BPDEF.bendahara,...s.bendahara},riwayat:s.riwayat||[]}};
+/* pengembalian UP/GU ke bendahara pengeluaran mengurangi kas, jadi dihitung sebagai pengeluaran (sama seperti BKU SIPD) */
+const kembaliGU=R=>jml(R.filter(r=>r.rek==='Pengembalian GU').map(r=>(r.keluar||0)-(r.masuk||0)));
 function bpCalc(){const c=compute(rowsCur()),b=months[cur]?.bp40||{},S=bpS(),tgl=b.tgl||lastDay(cur);
   const bulat=Math.ceil(Math.round(c.tunai)/100)*100;let rem=bulat;const auto={};
   for(const v of KERTAS){auto['k'+v]=Math.floor(rem/v);rem-=auto['k'+v]*v}for(const v of LOGAM){auto['l'+v]=Math.floor(rem/v);rem-=auto['l'+v]*v}
   const cnt={...auto,...(b.counts||{})};const kertas=KERTAS.reduce((a,v)=>a+v*(cnt['k'+v]||0),0),logam=LOGAM.reduce((a,v)=>a+v*(cnt['l'+v]||0),0);
-  const appPrev=Object.keys(months).filter(k=>k<cur).sort().map(k=>{const x=compute(months[k].rows);return{label:blnCase(k),masuk:x.gu,keluar:x.bel}});
+  const y=cur.slice(0,4),Y=Object.keys(months).filter(k=>k.startsWith(y)&&k<=cur).sort(),lama=Object.keys(months).some(k=>k<y);
+  const appPrev=Y.filter(k=>k<cur).map(k=>{const x=compute(months[k].rows);return{label:blnCase(k),masuk:x.gu,keluar:x.bel}}),awal=lama&&Y.length?compute(months[Y[0]].rows).awal:0,kembali=jml(Y.map(k=>kembaliGU(months[k].rows)));if(lama)S.riwayat=[];
   const sum=(a,k)=>a.reduce((t,x)=>t+(Number(x[k])||0),0);
-  const pen=sum(S.riwayat,'masuk')+sum(appPrev,'masuk')+c.gu,peng=sum(S.riwayat,'keluar')+sum(appPrev,'keluar')+c.bel;
+  const pen=sum(S.riwayat,'masuk')+sum(appPrev,'masuk')+c.gu+awal,peng=sum(S.riwayat,'keluar')+sum(appPrev,'keluar')+c.bel+kembali;
   const panjar=b.panjar||0,sp2d=b.sp2d||0,surat=b.surat||0,jumlah=kertas+logam+sp2d+c.giro+surat+panjar,saldoKas=pen-peng,pajak=c.sisaPj,beda=jumlah-(saldoKas+pajak);
   const penj=b.penjelasan!=null&&b.penjelasan!==''?b.penjelasan:(beda>0?'Kesulitan Uang Kecil':'');
-  return{c,S,b,tgl,bulat,cnt,kertas,logam,appPrev,pen,peng,panjar,sp2d,surat,jumlah,saldoKas,pajak,beda,penj}}
+  return{c,S,b,tgl,kembali,bulat,cnt,kertas,logam,appPrev,pen,peng,panjar,sp2d,surat,jumlah,saldoKas,pajak,beda,penj}}
 function hariIni(iso){const d=new Date(iso+'T00:00:00');return`Pada hari ini, ${d.toLocaleDateString('id-ID',{weekday:'long'})} tanggal ${tbl(d.getDate())}, bulan ${d.toLocaleDateString('id-ID',{month:'long'})}, tahun ${tbl(d.getFullYear())}`}
 function renderBp40(){if(!cur||!master)return;const x=bpCalc(),S=x.S,P=S.pemeriksa,B=S.bendahara;
   $('#bpTitle').textContent='Berita acara pemeriksaan kas — '+blnCase(cur);
@@ -915,7 +918,7 @@ function renderBp40(){if(!cur||!master)return;const x=bpCalc(),S=x.S,P=S.pemerik
   if(document.activeElement?.id!=='bPenj')$('#bPenj').value=x.b.penjelasan||'';
   document.querySelectorAll('.bps').forEach(el=>{if(el===document.activeElement)return;const[a,b2]=el.dataset.k.split('.');el.value=b2?S[a][b2]:S[a]});
   $('#riwList').innerHTML=S.riwayat.map((r,i)=>`<div class="riw" data-i="${i}"><input data-f="label" value="${esc(r.label)}" aria-label="Periode"><input class="n" data-f="masuk" value="${esc(fmt(r.masuk))}" inputmode="decimal" aria-label="Penerimaan"><input class="n" data-f="keluar" value="${esc(fmt(r.keluar))}" inputmode="decimal" aria-label="Belanja"><button class="btn s x" data-a="del" aria-label="Hapus">×</button></div>`).join('');
-  $('#riwApp').textContent=x.appPrev.length?'Dari aplikasi: '+x.appPrev.map(a=>`${a.label} (GU ${fmt(a.masuk)}, belanja ${fmt(a.keluar)})`).join('; '):'';
+  $('#riwApp').textContent=x.appPrev.length?'Dari aplikasi: '+x.appPrev.map(a=>`${a.label} (GU ${fmt(a.masuk)}, belanja ${fmt(a.keluar)})`).join('; ')+(x.kembali?'. Pengeluaran termasuk pengembalian GU '+rp(x.kembali)+'.':''):'';
   const L=(a,l,v,cls='')=>`<div class="ln ${cls}"><span>${a}</span><span>${l}</span><b>Rp ${esc(fmt(v)||'0')}</b></div>`;
   const kv=(n,l,v)=>`<div class="kv"><span>${n}</span><span>${l}</span><span>: ${esc(v)}</span></div>`;
   const dn=(arr,p,lbl)=>arr.map(v=>{const n=x.cnt[p+v]||0;return`<tr><td>${lbl} Rp ${esc(fmt(v))}</td><td><input type="number" min="0" data-c="${p+v}" value="${n}" aria-label="Jumlah ${lbl} ${v}"></td><td>lembar</td><td style="text-align:right;white-space:nowrap">Rp ${esc(fmt(v*n)||'0')}</td></tr>`}).join('');
