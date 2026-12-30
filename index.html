@@ -506,7 +506,7 @@ body.lihat main :is(input,select,textarea):not(.okl){pointer-events:none;backgro
 </main>
 <dialog id="dlEk" aria-labelledby="dlEkT"><b id="dlEkT">Simpan sebagai</b><div class="row"><button class="btn p" data-f="pdf" type="button">PDF</button><button class="btn p" data-f="xlsx" type="button">Excel</button><button class="btn" data-f="" type="button">Batal</button></div></dialog>
 <datalist id="dlNama"></datalist><datalist id="dlGrup"></datalist>
-<footer class="band" style="padding-top:8px;padding-bottom:28px"><div class="wrap hint" style="border-top:1px solid var(--line);padding-top:14px">Sistem Informasi Anggaran · Design by: <b>yb_wiguna</b> · Versi 3.7 (30 Desember 2026)</div></footer>
+<footer class="band" style="padding-top:8px;padding-bottom:28px"><div class="wrap hint" style="border-top:1px solid var(--line);padding-top:14px">Sistem Informasi Anggaran · Design by: <b>yb_wiguna</b> · Versi 3.8 (30 Desember 2026)</div></footer>
 <div id="toast" role="status"><span id="toastT"></span><button id="toastB" type="button" hidden>Urungkan</button></div>
 
 <script>
@@ -1286,11 +1286,11 @@ $('#blList').addEventListener('click',e=>{const el=e.target.closest('[data-t]');
   if(a==='batal'){const t=(x.e.tunda||[]).find(t=>t.id===el.dataset.id);if(!t)return;if(x0.rn[t.ke]-x0.b[t.ke]<t.n-.5){toast('Tidak bisa dibatalkan: jatah '+BLNP[t.ke]+' sudah terpakai atau sudah diubah.');return}
     ubahAg(x.sub,x.rek,o=>{o.rencana[t.ke]-=t.n;o.rencana[t.dari]+=t.n;o.tunda=o.tunda.filter(z=>z.id!==t.id)});toast('Penundaan dibatalkan.');return}
   if(a==='tarik'){let l=Math.min(jml(x.rn.slice(0,b))-jml(x.b.slice(0,b)),(x.pagu||0)-x.re);ubahAg(x.sub,x.rek,o=>{for(let i=b-1;i>=0&&l>=1;i--){const c=Math.min(l,Math.max(0,x.rn[i]-x.b[i]));if(c<1)continue;o.rencana[i]-=c;o.rencana[b]+=c;l-=c;o.tunda=[...(o.tunda||[]),{id:uid(),dari:i,ke:b,n:c,al:'sisa dipindahkan',t:today()}]}});toast('Dipindahkan ke '+BLNP[b]+'.')}});
-/* Cek SIPD: angka Terpakai per sub kegiatan + rekening di form NPD dibanding BKU + LS sampai periode ini. d>0 berarti SIPD mencatat lebih kecil. Koreksi manual tidak dihitung karena tidak ada di SIPD. */
+/* Cek SIPD: angka Terpakai per sub kegiatan + rekening di form NPD dibanding BKU + LS sampai periode ini. d>0 berarti SIPD mencatat lebih kecil. Koreksi ikut dihitung: dipakai untuk mencatat kesalahan SIPD yang sudah tidak bisa dibetulkan, supaya bulan berikutnya tetap cocok. */
 function cekData(){const y=thBku(),G=new Map(),I=agInfo(y),amb=(s,r)=>{const k=canon(s)+'|'+rc(r);return G.get(k)||G.set(k,{k,s,rek:r,pagu:0,pakai:0,ini:0,T:[]}).get(k)},sk=(a,b)=>I.get(AK(a,b))?.e?.s||a;
   for(const a of master?.anggaran||[])if(a.tahun===y)amb(a.s||a.sub,a.rek).pagu+=a.pagu||0;
   for(const p of Object.keys(months).filter(p=>p.startsWith(y)&&p<=cur))for(const r of months[p].rows)if(isBel(r.sub)&&r.keluar){const g=amb(sk(r.sub,r.rek),r.rek);g.pakai+=r.keluar;if(p===cur)g.ini++;g.T.push({n:r.keluar,tgl:r.tgl,u:r.uraian||'',nm:r.nama||'',ini:p===cur})}
-  for(const r of lsY(y))if(r.jenis==='LS'&&r.bln<=cur.slice(0,7)){const g=amb(sk(r.sub,r.rek),r.rek);g.pakai+=r.nilai;g.T.push({n:r.nilai,tgl:r.tgl||r.bln,u:'LS '+(r.uraian||''),nm:r.nama||'',ini:r.bln===cur.slice(0,7)})}
+  for(const r of lsY(y))if(r.bln<=cur.slice(0,7)){const g=amb(sk(r.sub,r.rek),r.rek);g.pakai+=r.nilai;g.T.push({n:r.nilai,tgl:r.tgl||r.bln,u:(r.jenis==='LS'?'LS ':'Koreksi ')+(r.uraian||''),nm:r.nama||'',ini:r.bln===cur.slice(0,7)})}
   const S=master?.pakaiSipd?.[cur]||{},V=[...G.values()].filter(g=>g.pagu||g.pakai);
   for(const g of V){g.sipd=S[g.k];g.d=g.sipd==null?null:g.pakai-g.sipd;if(g.d!=null&&Math.abs(g.d)<1)g.d=0}
   return V}
@@ -1422,7 +1422,7 @@ function perhatian(){const out=[],y=thn(),A=agInfo(y),B=bulanan(y),m=mB(),add=(l
   for(const L of g.values())for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++)if(mirip(L[i],L[j])&&!ok.has(L[i].id+'|'+L[j].id))add('ingat','Mungkin dobel: '+L[i].nama+' '+rp(L[j].keluar),`${tglID(L[i].tgl)} dan ${tglID(L[j].tgl)} · ${L[j].rek.replace(/^[\d.]+\s*/,'')}`,null,{dob:L[i].id+'|'+L[j].id});
   for(const[k,a]of A){const b=B.get(k)||nol12(),z=akhirS(m),rn=jml(a.rencana.slice(0,z)),re=jml(b.slice(0,z));if(jml(a.rencana)&&B.has(k)&&re>rn&&jml(b)<=a.pagu)add('ingat',NM(k)+' melebihi jatah semester '+NS(m)+' '+rp(re-rn),SB(k),'anggaran',{q:NM(k),fl:'rencana'});if(jml(a.rencana)>a.pagu)add('ingat','Rencana '+NM(k)+' lebih besar dari pagu',rp(jml(a.rencana)-a.pagu)+' · '+SB(k),'anggaran',{q:NM(k)})}
   {let n=0,t=0;for(const a of A.values()){const s=a.pagu-jml(a.rencana);if(s>=1){n++;t+=s}}if(n)add('ingat',n+' rekening belum selesai dibagi per bulan',rp(t)+' belum punya jatah bulan','anggaran',{fl:'belum'})}
-  for(const r of lsY(y))if(r.jenis!=='LS')add('ingat','Koreksi '+(r.nilai<0?'mengurangi ':'menambah ')+nmRek(r.rek)+' '+rp(Math.abs(r.nilai)),BLNP[+r.bln.slice(5,7)-1]+': realisasi anggaran beda dari BKU. Betulkan transaksi di BKU, lalu hapus koreksinya.','ls');
+  for(const r of lsY(y))if(r.jenis!=='LS'&&!/^mengikuti sipd/i.test(r.uraian||''))add('ingat','Koreksi '+(r.nilai<0?'mengurangi ':'menambah ')+nmRek(r.rek)+' '+rp(Math.abs(r.nilai)),BLNP[+r.bln.slice(5,7)-1]+': realisasi anggaran beda dari BKU. Betulkan transaksi di BKU, lalu hapus koreksinya.','ls');
   const sl=selisihRows().filter(x=>!slOk(x));if(sl.length)add('ingat',sl.length+' rekening beda dengan Kontrol Anggaran lama','Bandingkan dengan bukti SPJ','selisih');
   if(fd&&fdErr&&!lihat)add('ingat','Data belum terkirim ke folder bersama',fdErr,'master');
   const bk=lsGet('ba-lastbackup');if(!contoh&&!lihat&&S.length&&(!bk||Date.now()-new Date(bk)>7*864e5))add('ingat','Data belum dibackup minggu ini','Data hanya ada di perangkat ini','master');
