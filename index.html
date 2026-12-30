@@ -266,7 +266,7 @@ body.lihat main :is(input,select,textarea):not(.okl){pointer-events:none;backgro
 <main>
 <div class="band"><div class="wrap">
 <div class="note" id="status" hidden></div>
-<div class="subnav" id="subnav" hidden><a href="#pajak">Pajak</a><a href="#rekap">Rekap bulan</a><a href="#bp40">BP 40</a><a href="#ceksipd">Cek sisa SIPD</a><a href="#selisih">Cek selisih</a></div>
+<div class="subnav" id="subnav" hidden><a href="#pajak">Pajak</a><a href="#rekap">Rekap bulan</a><a href="#bp40">BP 40</a><a href="#ceksipd">Cek SIPD</a><a href="#selisih">Cek selisih</a></div>
 
 <section id="v-beranda">
   <div id="contohBar" class="note" hidden><b>Ini data contoh</b>, tidak disimpan. Silakan coba semua tombolnya. <button class="btn s" id="contohOff" type="button" style="margin-top:6px">Kosongkan dan pakai data saya</button></div>
@@ -448,10 +448,10 @@ body.lihat main :is(input,select,textarea):not(.okl){pointer-events:none;backgro
 </section>
 
 <section id="v-ceksipd" hidden>
-  <h2 id="ceT">Cek sisa SIPD</h2>
+  <h2 id="ceT">Cek SIPD</h2>
   <p class="hint">Lakukan setelah semua NPD bulan ini divalidasi BPP dan <b>sebelum membuat TBP dan LPJ</b>.</p>
   <div class="card" style="margin-bottom:14px"><div class="f"><label for="ceP"><b>Tempel dari SIPD</b></label><textarea id="ceP" rows="2" placeholder="Klik di sini, lalu tekan Ctrl+V"></textarea></div>
-  <p class="hint">Di SIPD (akun PPTK) buka Pengeluaran, Pengajuan, NPD, Tambah. Pilih sub kegiatan sampai daftar rekeningnya muncul dan biarkan nominalnya kosong. Tekan Ctrl+A lalu Ctrl+C, dan tempel di atas. Ulangi untuk sub kegiatan berikutnya, lalu keluar dari SIPD tanpa menekan Konfirmasi.</p><div id="cePM" role="status"></div></div>
+  <p class="hint">Di SIPD (akun PPTK) buka Pengeluaran, Pengajuan, NPD, Tambah. Pilih kegiatan dan sub kegiatan sampai daftar rekeningnya muncul, dan biarkan nominalnya kosong. Yang dibandingkan adalah angka <b>Terpakai</b>. Tekan Ctrl+A lalu Ctrl+C, dan tempel di atas. Ulangi untuk sub kegiatan berikutnya, lalu keluar dari SIPD tanpa menekan Konfirmasi.</p><div id="cePM" role="status"></div></div>
   <div id="ceH"></div>
   <div id="ceL"></div>
 </section>
@@ -501,7 +501,7 @@ body.lihat main :is(input,select,textarea):not(.okl){pointer-events:none;backgro
 </main>
 <dialog id="dlEk" aria-labelledby="dlEkT"><b id="dlEkT">Simpan sebagai</b><div class="row"><button class="btn p" data-f="pdf" type="button">PDF</button><button class="btn p" data-f="xlsx" type="button">Excel</button><button class="btn" data-f="" type="button">Batal</button></div></dialog>
 <datalist id="dlNama"></datalist><datalist id="dlGrup"></datalist>
-<footer class="band" style="padding-top:8px;padding-bottom:28px"><div class="wrap hint" style="border-top:1px solid var(--line);padding-top:14px">Sistem Informasi Anggaran · Design by: <b>yb_wiguna</b> · Versi 3.5 (30 Desember 2026)</div></footer>
+<footer class="band" style="padding-top:8px;padding-bottom:28px"><div class="wrap hint" style="border-top:1px solid var(--line);padding-top:14px">Sistem Informasi Anggaran · Design by: <b>yb_wiguna</b> · Versi 3.6 (30 Desember 2026)</div></footer>
 <div id="toast" role="status"><span id="toastT"></span><button id="toastB" type="button" hidden>Urungkan</button></div>
 
 <script>
@@ -1281,29 +1281,27 @@ $('#blList').addEventListener('click',e=>{const el=e.target.closest('[data-t]');
   if(a==='batal'){const t=(x.e.tunda||[]).find(t=>t.id===el.dataset.id);if(!t)return;if(x0.rn[t.ke]-x0.b[t.ke]<t.n-.5){toast('Tidak bisa dibatalkan: jatah '+BLNP[t.ke]+' sudah terpakai atau sudah diubah.');return}
     ubahAg(x.sub,x.rek,o=>{o.rencana[t.ke]-=t.n;o.rencana[t.dari]+=t.n;o.tunda=o.tunda.filter(z=>z.id!==t.id)});toast('Penundaan dibatalkan.');return}
   if(a==='tarik'){let l=Math.min(jml(x.rn.slice(0,b))-jml(x.b.slice(0,b)),(x.pagu||0)-x.re);ubahAg(x.sub,x.rek,o=>{for(let i=b-1;i>=0&&l>=1;i--){const c=Math.min(l,Math.max(0,x.rn[i]-x.b[i]));if(c<1)continue;o.rencana[i]-=c;o.rencana[b]+=c;l-=c;o.tunda=[...(o.tunda||[]),{id:uid(),dari:i,ke:b,n:c,al:'sisa dipindahkan',t:today()}]}});toast('Dipindahkan ke '+BLNP[b]+'.')}});
-/* Cek sisa SIPD: sisa anggaran per sub kegiatan + rekening menurut SIPD dibanding BKU + LS sampai periode ini. Koreksi manual tidak dihitung karena tidak ada di SIPD. */
+/* Cek SIPD: angka Terpakai per sub kegiatan + rekening di form NPD dibanding BKU + LS sampai periode ini. d>0 berarti SIPD mencatat lebih kecil. Koreksi manual tidak dihitung karena tidak ada di SIPD. */
 function cekData(){const y=thBku(),G=new Map(),I=agInfo(y),amb=(s,r)=>{const k=canon(s)+'|'+rc(r);return G.get(k)||G.set(k,{k,s,rek:r,pagu:0,pakai:0,ini:0,T:[]}).get(k)},sk=(a,b)=>I.get(AK(a,b))?.e?.s||a;
   for(const a of master?.anggaran||[])if(a.tahun===y)amb(a.s||a.sub,a.rek).pagu+=a.pagu||0;
   for(const p of Object.keys(months).filter(p=>p.startsWith(y)&&p<=cur))for(const r of months[p].rows)if(isBel(r.sub)&&r.keluar){const g=amb(sk(r.sub,r.rek),r.rek);g.pakai+=r.keluar;if(p===cur)g.ini++;g.T.push({n:r.keluar,tgl:r.tgl,u:r.uraian||'',nm:r.nama||'',ini:p===cur})}
   for(const r of lsY(y))if(r.jenis==='LS'&&r.bln<=cur.slice(0,7)){const g=amb(sk(r.sub,r.rek),r.rek);g.pakai+=r.nilai;g.T.push({n:r.nilai,tgl:r.tgl||r.bln,u:'LS '+(r.uraian||''),nm:r.nama||'',ini:r.bln===cur.slice(0,7)})}
-  const S=master?.sisaSipd?.[cur]||{},V=[...G.values()].filter(g=>g.pagu||g.pakai);
-  for(const g of V){g.sisa=g.pagu-g.pakai;g.sipd=S[g.k];g.d=g.sipd==null?null:g.sipd-g.sisa;if(g.d!=null&&Math.abs(g.d)<1)g.d=0}
+  const S=master?.pakaiSipd?.[cur]||{},V=[...G.values()].filter(g=>g.pagu||g.pakai);
+  for(const g of V){g.sipd=S[g.k];g.d=g.sipd==null?null:g.pakai-g.sipd;if(g.d!=null&&Math.abs(g.d)<1)g.d=0}
   return V}
 /* cari transaksi yang nilainya sama dengan selisih: satu transaksi dulu, lalu gabungan dua di periode ini */
 function cariTr(T,n){const sm=T.filter(t=>Math.abs(t.n-n)<1);const L=sm.filter(t=>t.ini).length?sm.filter(t=>t.ini):sm;if(L.length)return L.length===1?trT(L[0]):'salah satu dari '+L.length+' transaksi '+rp(n);
   const Q=T.filter(t=>t.ini&&t.n>0);for(let i=0;i<Q.length;i++)for(let j=i+1;j<Q.length;j++)if(Math.abs(Q[i].n+Q[j].n-n)<1)return'gabungan '+trT(Q[i])+' dan '+trT(Q[j]);return''}
 const trT=t=>`${t.tgl.length>7?tglID(t.tgl):t.tgl} ${t.u.length>60?t.u.slice(0,60)+'…':t.u}${t.nm?' ('+t.nm+')':''} ${rp(t.n)}`;
 function sebab(g,V){const n=Math.abs(g.d),lw=V.filter(x=>x!==g&&x.d&&Math.abs(x.d+g.d)<1);
-  if(g.d>0){const t=cariTr(g.T,n);if(lw.length)return`${t?'Belanja '+t:'Belanja '+rp(n)} kemungkinan salah masuk ke rekening ${rc(lw[0].rek)} ${nmRek(lw[0].rek)}.`;return t?`Di SIPD belum terbebani ke rekening ini: ${t}. NPD-nya belum dibuat, atau masuk ke rekening lain.`:'SIPD mencatat belanja lebih kecil dari BKU, tetapi tidak ada satu transaksi yang nilainya sama. Mungkin ada beberapa kesalahan, atau pagunya berbeda.'}
+  if(g.d>0){const t=cariTr(g.T,n);if(lw.length)return`${t?'Belanja '+t:'Belanja '+rp(n)} kemungkinan salah masuk ke rekening ${rc(lw[0].rek)} ${nmRek(lw[0].rek)}.`;return t?`Di SIPD belum terbebani ke rekening ini: ${t}. NPD-nya belum dibuat, atau masuk ke rekening lain.`:'SIPD mencatat belanja lebih kecil dari BKU, tetapi tidak ada satu transaksi yang nilainya sama. Mungkin ada beberapa kesalahan sekaligus, atau nominalnya salah ketik.'}
   if(lw.length){const t=cariTr(lw[0].T,n);return`Rekening ini kemungkinan terisi belanja milik ${nmRek(lw[0].rek)}${t?': '+t:''}.`}
   const d=cariTr(g.T,n);if(d)return`Kemungkinan NPD dibuat dua kali: ${d}.`;for(const x of V)if(x!==g){const t=x.T.find(t=>t.ini&&Math.abs(t.n-n)<1);if(t)return`Kemungkinan terisi belanja milik ${nmRek(x.rek)}: ${trT(t)}.`}
-  return'SIPD mencatat belanja lebih besar dari BKU, tetapi tidak ada satu transaksi yang nilainya sama. Mungkin ada beberapa kesalahan, atau pagunya berbeda.'}
+  return'SIPD mencatat belanja lebih besar dari BKU, tetapi tidak ada satu transaksi yang nilainya sama. Mungkin ada beberapa kesalahan sekaligus, atau nominalnya salah ketik.'}
 const ceB={};
-/* baca teks halaman form NPD: tiap kode rekening diikuti angka anggarannya. Angka hanya dipakai bila semua angka di baris itu sama. */
+/* baca teks halaman form NPD: tiap kode rekening diikuti "Sisa SPD (batas NPD) Rp…" dan "Terpakai … Rp…" */
 function bacaSipd(t){const re=/\b5(?:\.\d+){5}\b/g,H=[],O=new Map();let m;while(m=re.exec(t))H.push([m.index,m[0]]);
-  H.forEach(([p,k],i)=>{const a=t.slice(p+k.length,H[i+1]?.[0]??t.length),L=[...a.matchAll(/(-|\()?\s*(?:Rp\.?\s*)(-)?\s*(\d{1,3}(?:\.\d{3})+|\d+)(?:,\d{1,2})?|(?<![\d.,])(\d{1,3}(?:\.\d{3})+)(?:,\d{1,2})?(?![\d.])/gi)].map(x=>+(x[3]||x[4]).replace(/\./g,'')*(x[1]||x[2]?-1:1));
-    const o=O.get(k)||O.set(k,{k,L:[]}).get(k);o.L.push(...L)});
-  for(const o of O.values()){const U=[...new Set(o.L)],B=U.filter(v=>v);o.v=!U.length?null:!B.length?0:B.length===1?B[0]:null;o.U=B}
+  H.forEach(([p,k],i)=>{const x=/Terpakai[^\d]*?(-)?\s*Rp\.?\s*(-)?\s*(\d{1,3}(?:\.\d{3})+|\d+)/i.exec(t.slice(p+k.length,H[i+1]?.[0]??t.length)),o=O.get(k)||O.set(k,{k,v:null}).get(k);if(x)o.v=+x[3].replace(/\./g,'')*(x[1]||x[2]?-1:1)});
   return{R:[...O.values()],sub:[...new Set([...t.matchAll(/\b(?:\d|X)\.(?:\d\d|XX)\.(\d\d\.\d\.\d\d\.\d{4})\b/g)].map(x=>x[1]))]}}
 let ceT0='';
 function tempelCek(t,pil){if(lihat||!cur)return;const D=bacaSipd(t),V=cekData(),P=x=>$('#cePM').innerHTML=`<div class="note" style="margin-top:10px">${x}</div>`;
@@ -1313,21 +1311,21 @@ function tempelCek(t,pil){if(lihat||!cur)return;const D=bacaSipd(t),V=cekData(),
   if(pil)K=K.filter(x=>x.k===pil);else{const c=K.filter(x=>D.sub.some(q=>(kodeN(x.s)||'').endsWith(q)));if(c.length)K=c;const mx=Math.max(...K.map(ada));K=K.filter(x=>mx&&ada(x)===mx)}
   if(!K.length){P('<b>Rekeningnya tidak ada di anggaran '+esc(thBku())+'.</b> Cek tahun anggaran di SIPD.');return}
   if(K.length>1){ceT0=t;P('<b>Ini sub kegiatan yang mana?</b> Rekeningnya ada di beberapa sub kegiatan.<div class="row" style="margin-top:8px;flex-wrap:wrap">'+K.map(x=>`<button class="btn s" type="button" data-ces="${esc(x.k)}">${esc(nk(x.s))}</button>`).join('')+'</div>');return}
-  const x=K[0],S=master.sisaSipd=master.sisaSipd||{},o=S[cur]=S[cur]||{};let n=0;const ragu=[],asing=[];
-  for(const r of D.R){const g=x.L.find(g=>rc(g.rek)===r.k);if(!g)asing.push(r.k);else if(r.v==null)ragu.push(nmRek(g.rek)+(r.U.length?' ('+r.U.map(rp).join(', ')+')':''));else{o[g.k]=r.v;n++}}
+  const x=K[0],S=master.pakaiSipd=master.pakaiSipd||{},o=S[cur]=S[cur]||{};let n=0;const ragu=[],asing=[];
+  for(const r of D.R){const g=x.L.find(g=>rc(g.rek)===r.k);if(!g)asing.push(r.k);else if(r.v==null)ragu.push(nmRek(g.rek));else{o[g.k]=r.v;n++}}
   saveMaster();ceB[x.k]=true;renderCek();const kr=x.L.filter(g=>!D.R.some(r=>r.k===rc(g.rek))).map(g=>nmRek(g.rek));
-  P(`<b>${n} rekening terisi: ${esc(nk(x.s))}.</b>${ragu.length?`<br>Angkanya lebih dari satu atau tidak terbaca, isi manual: ${esc(ragu.join('; '))}.`:''}${kr.length?`<br>Tidak muncul di SIPD: ${esc(kr.join('; '))}. Mungkin masih ada NPD yang belum divalidasi BPP.`:''}${asing.length?`<br>Ada di SIPD tetapi tidak ada di anggaran aplikasi: ${esc(asing.join(', '))}.`:''}`)}
+  P(`<b>${n} rekening terisi: ${esc(nk(x.s))}.</b>${ragu.length?`<br>Angka Terpakai tidak terbaca, isi manual: ${esc(ragu.join('; '))}.`:''}${kr.length?`<br>Tidak muncul di SIPD: ${esc(kr.join('; '))}. Mungkin masih ada NPD yang belum divalidasi BPP.`:''}${asing.length?`<br>Ada di SIPD tetapi tidak ada di anggaran aplikasi: ${esc(asing.join(', '))}.`:''}`)}
 $('#ceP').addEventListener('paste',e=>{e.preventDefault();const t=e.clipboardData.getData('text/plain');$('#ceP').value='';tempelCek(t)});
 $('#cePM').addEventListener('click',e=>{const b=e.target.closest('[data-ces]');if(b)tempelCek(ceT0,b.dataset.ces)});
-function renderCek(){$('#ceT').textContent='Cek sisa SIPD '+(cur?blnCase(cur):'');if(!cur){$('#ceH').innerHTML='';$('#ceL').innerHTML='<p class="empty">Belum ada BKU.</p>';return}
+function renderCek(){$('#ceT').textContent='Cek SIPD '+(cur?blnCase(cur):'');if(!cur){$('#ceH').innerHTML='';$('#ceL').innerHTML='<p class="empty">Belum ada BKU.</p>';return}
   const V=cekData(),M=new Map();for(const g of V){const k=canon(g.s);(M.get(k)||M.set(k,{k,s:g.s,L:[]}).get(k)).L.push(g)}
   const K=[...M.values()].sort((a,b)=>(kodeN(a.s)||'~'+a.s)<(kodeN(b.s)||'~'+b.s)?-1:1);for(const x of K){x.L.sort((a,b)=>rc(a.rek)<rc(b.rek)?-1:1);x.ini=x.L.some(g=>g.ini)}
   const W=K.filter(x=>x.ini),L=K.filter(x=>!x.ini),wj=W.flatMap(x=>x.L),bd=V.filter(g=>g.d),bl=wj.filter(g=>g.d==null).length;
-  $('#ceH').innerHTML=`<div class="note" style="margin:0 0 14px"><b>${bd.length?`${bd.length} rekening berbeda. Jangan buat TBP dulu.`:bl?bl===wj.length?'Belum ada angka SIPD yang diisi.':`Yang sudah diisi cocok. Masih ${bl} rekening belum diisi.`:wj.length?'Semua cocok. TBP dan LPJ bisa dibuat.':'Belum ada belanja di periode ini.'}</b>${bd.length?`<ul style="margin:8px 0 0;padding-left:18px">${bd.map(g=>`<li style="margin-bottom:6px"><b>${esc(nmRek(g.rek))}</b>: sisa SIPD ${g.d>0?'lebih besar':'lebih kecil'} ${esc(rp(Math.abs(g.d)))}. ${esc(sebab(g,V))}</li>`).join('')}</ul>`:''}</div>`;
-  const kt=x=>`<details class="card ce" data-k="${esc(x.k)}" style="margin-bottom:10px"${ceB[x.k]??x.ini?' open':''}><summary><b>${esc(nk(x.s))}</b></summary>${x.L.map(g=>`<div class="ub"><span>${esc(g.rek)}<span class="sub">sisa di aplikasi <b>${esc(rp(g.sisa))}</b></span></span><span class="row">${g.d==null?'':g.d?`<span class="pill m">beda ${esc(rp(Math.abs(g.d)))}</span>`:'<span class="pill o">cocok</span>'}<input class="n cei" inputmode="decimal" style="width:170px" data-k="${esc(g.k)}" aria-label="Sisa di SIPD untuk ${esc(nmRek(g.rek))}" placeholder="Sisa di SIPD" value="${g.sipd==null?'':esc(fmt(g.sipd)||'0')}"${lihat?' disabled':''}></span></div>`).join('')}</details>`;
+  $('#ceH').innerHTML=`<div class="note" style="margin:0 0 14px"><b>${bd.length?`${bd.length} rekening berbeda. Jangan buat TBP dulu.`:bl?bl===wj.length?'Belum ada angka SIPD yang diisi.':`Yang sudah diisi cocok. Masih ${bl} rekening belum diisi.`:wj.length?'Semua cocok. TBP dan LPJ bisa dibuat.':'Belum ada belanja di periode ini.'}</b>${bd.length?`<ul style="margin:8px 0 0;padding-left:18px">${bd.map(g=>`<li style="margin-bottom:6px"><b>${esc(nmRek(g.rek))}</b>: terpakai di SIPD ${g.d>0?'kurang':'lebih'} ${esc(rp(Math.abs(g.d)))} dari BKU. ${esc(sebab(g,V))}</li>`).join('')}</ul>`:''}</div>`;
+  const kt=x=>`<details class="card ce" data-k="${esc(x.k)}" style="margin-bottom:10px"${ceB[x.k]??x.ini?' open':''}><summary><b>${esc(nk(x.s))}</b></summary>${x.L.map(g=>`<div class="ub"><span>${esc(g.rek)}<span class="sub">terpakai di aplikasi <b>${esc(rp(g.pakai))}</b></span></span><span class="row">${g.d==null?'':g.d?`<span class="pill m">beda ${esc(rp(Math.abs(g.d)))}</span>`:'<span class="pill o">cocok</span>'}<input class="n cei" inputmode="decimal" style="width:170px" data-k="${esc(g.k)}" aria-label="Terpakai di SIPD untuk ${esc(nmRek(g.rek))}" placeholder="Terpakai SIPD" value="${g.sipd==null?'':esc(fmt(g.sipd)||'0')}"${lihat?' disabled':''}></span></div>`).join('')}</details>`;
   $('#ceL').innerHTML=W.map(kt).join('')+(L.length?`<h3>Tidak ada belanja di periode ini</h3><p class="hint">Isi kalau ada selisih yang belum ketemu pasangannya.</p>${L.map(kt).join('')}`:'')}
 $('#ceL').addEventListener('toggle',e=>{if(e.target.matches('.ce'))ceB[e.target.dataset.k]=e.target.open},true);
-$('#ceL').addEventListener('change',e=>{const i=e.target;if(!i.matches('.cei')||lihat)return;const S=master.sisaSipd=master.sisaSipd||{},o=S[cur]=S[cur]||{};if(i.value.trim()==='')delete o[i.dataset.k];else o[i.dataset.k]=parseNum(i.value);saveMaster();const y=scrollY;setTimeout(()=>{const k=document.activeElement?.dataset?.k,c=document.activeElement?.matches?.('.cei');renderCek();if(c)[...document.querySelectorAll('.cei')].find(x=>x.dataset.k===k)?.focus({preventScroll:true});scrollTo(0,y)},0)});
+$('#ceL').addEventListener('change',e=>{const i=e.target;if(!i.matches('.cei')||lihat)return;const S=master.pakaiSipd=master.pakaiSipd||{},o=S[cur]=S[cur]||{};if(i.value.trim()==='')delete o[i.dataset.k];else o[i.dataset.k]=parseNum(i.value);saveMaster();const y=scrollY;setTimeout(()=>{const k=document.activeElement?.dataset?.k,c=document.activeElement?.matches?.('.cei');renderCek();if(c)[...document.querySelectorAll('.cei')].find(x=>x.dataset.k===k)?.focus({preventScroll:true});scrollTo(0,y)},0)});
 $('#ceL').addEventListener('keydown',e=>{if(e.key!=='Enter'||!e.target.matches('.cei'))return;e.preventDefault();const A=[...document.querySelectorAll('.cei')].filter(x=>x.offsetParent),n=A[A.indexOf(e.target)+1];n?n.focus():e.target.blur()});
 /* susunan ekspor seperti Excel kerja: UPT, urusan, program, kegiatan, sub kegiatan (biru), aktivitas (miring), rekening */
 function susunSPJ(V,kepala,isi,total,ket){const n=kepala.length,L=XL.col(n-1),rows=[],merges=[],jd=(v,s)=>{rows.push([{v,s},...Array(n-1).fill({v:'',s})]);merges.push(`A${rows.length}:${L}${rows.length}`)};
